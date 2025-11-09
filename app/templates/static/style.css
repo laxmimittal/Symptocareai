@@ -1,0 +1,53 @@
+/* styles.css - custom styling to achieve purple gradient hero and rounded register card */
+
+/* Purple gradient hero on left */
+.hero-left {
+  background: linear-gradient(135deg, #5b1df5 0%, #3bb0ff 100%);
+  min-height: 420px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.hero-inner {
+  max-width: 360px;
+}
+
+.hero-inner h2 { font-size: 36px; }
+.hero-inner p { font-size: 16px; opacity: 0.95; }
+
+/* Welcome card shapes */
+.welcome-card {
+  border-radius: 30px;
+  min-height: 300px;
+}
+
+/* Register card */
+.register-card {
+  background: linear-gradient(180deg, #fff 0%, #fbfbff 100%);
+  border-radius: 24px;
+}
+
+/* Role buttons styling on welcome */
+.btn-role {
+  padding: 14px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.btn-patient { background: #6c5ce7; color: #fff; border: none; }
+.btn-doctor { background: #00b894; color: #fff; border: none; }
+.btn-admin  { background: #fd79a8; color: #fff; border: none; }
+
+.btn-role:hover { opacity: 0.95; }
+
+/* small responsive tweaks */
+@media (max-width: 991px) {
+  .hero-left { min-height: 200px; border-radius: 12px; margin-bottom: 16px; }
+  .hero-inner h2 { font-size: 28px; }
+}
+
+/* Minor utility */
+.text-purple { color: #6c5ce7 !important; }

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Welcome - SymptoCare{% endblock %}
+
+{% block content %}
+<div class="row gx-5 align-items-center">
+  <!-- left purple hero -->
+  <div class="col-lg-5 hero-left">
+    <div class="hero-inner text-white text-center">
+      <img src="{{ url_for('static', filename='img/rocket-white.png') }}" alt="welcome" width="96" class="mb-3" onerror="this.style.display='none'">
+      <h2 class="fw-bold">Welcome</h2>
+      <p class="lead">Hospital Management Made Simple</p>
+      <div class="mt-4">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light me-2">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light text-purple">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- right card -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm rounded-4 welcome-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Get started</h3>
+        <div>
+          <a class="btn btn-sm btn-outline-secondary me-2" href="{{ url_for('auth.login') }}">Login</a>
+          <a class="btn btn-sm btn-primary" href="{{ url_for('auth.register') }}">Register</a>
+        </div>
+      </div>
+
+      <p>Choose how you want to proceed:</p>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <a href="{{ url_for('auth.login') }}?role=patient" class="btn btn-lg w-100 btn-role btn-patient">Login as Patient</a>
+        </div>
+        <div class="col-md-4 mb-3">
+          <a href="{{ url_for('auth.login') }}?role=doctor" class="btn btn-lg w-100 btn-role btn-doctor">Login as Doctor</a>
+        </div>
+        <div class="col-md-4 mb-3">
+          <a href="{{ url_for('auth.login') }}?role=admin" class="btn btn-lg w-100 btn-role btn-admin">Login as Admin</a>
+        </div>
+      </div>
+
+      <div class="mt-3 small text-muted">
+        or register as:
+        <a href="{{ url_for('auth.register', role='patient') }}">Patient</a> |
+        <a href="{{ url_for('auth.register', role='doctor') }}">Doctor</a> |
+        <a href="{{ url_for('auth.register', role='admin') }}">Admin</a>
+      </div>
+
+      <p class="mt-4 text-muted small">If registering as Admin you will need the admin secret code.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

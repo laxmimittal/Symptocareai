@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-3">
+  {% set ex = extra or {} %}
+  <h3>Patient Profile</h3>
+  <hr>
+  <div class="row">
+    <div class="col-md-3 text-center">
+      <img src="{{ ex.avatar or url_for('static', filename='img/avatar-default.png') }}" width="140" height="140" class="rounded-circle">
+      <div class="mt-2 fw-bold">{{ patient.user.username }}</div>
+      <div class="small text-muted">{{ patient.user.email }}</div>
+    </div>
+    <div class="col-md-9">
+      <table class="table table-sm">
+        <tr><th>Age</th><td>{{ patient.age or '-' }}</td></tr>
+        <tr><th>Gender</th><td>{{ patient.gender or '-' }}</td></tr>
+        <tr><th>Blood Group</th><td>{{ ex.blood_group or '-' }}</td></tr>
+        <tr><th>Phone</th><td>{{ ex.phone or '-' }}</td></tr>
+        <tr><th>Address</th><td>{{ patient.address or '-' }}</td></tr>
+        <tr><th>Allergies</th><td>{{ ex.allergies or '-' }}</td></tr>
+        <tr><th>Diseases</th><td>{{ ex.diseases or '-' }}</td></tr>
+        <tr><th>Chronic</th><td>{{ ex.chronic_conditions or '-' }}</td></tr>
+        <tr><th>Surgeries</th><td>{{ ex.surgeries or '-' }}</td></tr>
+        <tr><th>Emergency Contact</th><td>{{ ex.emergency_name or '-' }} ({{ ex.emergency_phone or '' }})</td></tr>
+      </table>
+    </div>
+  </div>
+  <button class="btn btn-outline-secondary mt-3" onclick="window.print()">Print</button>
+</div>
+{% endblock %}

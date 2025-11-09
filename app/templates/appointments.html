@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Appointments</h3>
+
+{% if current_user.role == 'patient' %}
+  <a class="btn btn-sm btn-primary mb-2" href="{{ url_for('hospital.appointments_page') }}">Book new</a>
+{% endif %}
+
+<table class="table">
+  <thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for a in appts %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td>{{ a.patient.user.name or a.patient.user.email }}</td>
+        <td>{{ a.doctor.user.name or a.doctor.user.email }}</td>
+        <td>{{ a.scheduled_at }}</td>
+        <td>{{ a.status }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

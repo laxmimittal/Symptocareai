@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Doctor Schedules · Admin · SymptoCare{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Doctor Schedules</h4>
+    <form class="d-flex" method="get">
+      <input name="q" class="form-control me-2" placeholder="Search name/specialization..." value="{{ q or '' }}">
+      <button class="btn btn-outline-primary">Search</button>
+    </form>
+  </div>
+
+  {% if rows|length == 0 %}
+    <div class="alert alert-light">No doctors found.</div>
+  {% else %}
+  <div class="card card-soft p-0">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr>
+          <th>ID</th><th>Name</th><th>Specialization</th><th>Schedule</th>
+        </tr></thead>
+        <tbody>
+          {% for d in rows %}
+          <tr>
+            <td>#{{ d.id }}</td>
+            <td>{{ d.user.username if d.user else '—' }}</td>
+            <td>{{ d.specialization or '—' }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary"
+                 href="{{ url_for('availability.availability_home', doctor_id=d.id) }}">
+                Open
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

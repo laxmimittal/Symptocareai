@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Patients search results for "{{ q }}"</h3>
+<table class="table">
+  <thead><tr><th>#</th><th>Username</th><th>Email</th><th>Primary Doctor</th></tr></thead>
+  <tbody>
+    {% for p in results %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.user.username or p.user.name or '' }}</td>
+        <td>{{ p.user.email }}</td>
+        <td>{{ p.primary_doctor.user.username if p.primary_doctor and p.primary_doctor.user else '' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No results</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

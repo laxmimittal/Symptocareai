@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}New Prescription{% endblock %}
+{% block content %}
+<style>
+  body { background: linear-gradient(135deg, #2d6aff 0%, #ff7bb0 100%); background-attachment: fixed; }
+  .rx-card {
+    background: rgba(255,255,255,0.95);
+    border: 1px solid rgba(231,235,243,0.85);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(18, 28, 45, 0.22);
+    backdrop-filter: saturate(140%) blur(6px);
+  }
+  .form-label { font-weight: 700; color: #1f2937; }
+  .form-control, .form-select { border-radius: 12px !important; border-color: #d9e1ec; }
+  .form-control:focus, .form-select:focus { box-shadow: 0 0 0 .22rem rgba(46,125,255,.18); border-color: #8fb3ff; }
+</style>
+
+<div class="container mt-4" style="max-width: 960px">
+  <div class="rx-card p-3">
+    <h4 class="mb-3">Create Prescription</h4>
+    <form method="post" class="d-grid gap-3">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Patient</label>
+          <select name="patient_id" class="form-select" required>
+            <option value="">Select...</option>
+            {% for p in patients %}
+              <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Diagnosis</label>
+          <textarea class="form-control" name="diagnosis" rows="2"></textarea>
+        </div>
+      </div>
+
+      <hr class="my-3">
+
+      <h6>Medicines</h6>
+      <div id="med-rows">
+        <div class="row g-2 mb-2 med-row">
+          <div class="col-md-3"><input class="form-control" name="med_name[]" placeholder="Medicine name"></div>
+          <div class="col-md-1"><input class="form-control" name="med_dose[]" placeholder="Dose"></div>
+          <div class="col-md-2"><input class="form-control" name="med_route[]" placeholder="Route"></div>
+          <div class="col-md-2"><input class="form-control" name="med_freq[]" placeholder="Frequency"></div>
+          <div class="col-md-2"><input class="form-control" name="med_dur[]" placeholder="Duration"></div>
+          <div class="col-md-2"><input class="form-control" name="med_inst[]" placeholder="Notes"></div>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary" type="button" onclick="addRow()">+ Add Medicine</button>
+
+      <div>
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" name="notes" rows="2"></textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary">Save Prescription</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('hospital.doctor_dashboard') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function addRow() {
+  const tpl = document.querySelector('.med-row').cloneNode(true);
+  tpl.querySelectorAll('input').forEach(i => i.value = "");
+  document.getElementById('med-rows').appendChild(tpl);
+}
+</script>
+{% endblock %}

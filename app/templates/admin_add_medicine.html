@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Add Medicine</h3>
+<form method="post">
+  <div class="mb-2"><label>Name</label><input class="form-control" name="name"></div>
+  <div class="mb-2"><label>Quantity</label><input type="number" class="form-control" name="quantity" value="0"></div>
+  <div class="mb-2"><label>Min Threshold</label><input type="number" class="form-control" name="min_threshold" value="5"></div>
+  <button class="btn btn-primary">Add</button>
+</form>
+{% endblock %}

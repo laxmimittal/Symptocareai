@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  body { background: linear-gradient(180deg, #eaf3ff 0%, #dbe9ff 30%, #d8e6ff 100%) !important; }
+  .card-soft{ border:0; border-radius:20px; background:#fff; box-shadow:0 20px 40px rgba(33,80,160,.12);}
+  .icon-badge{ width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#eaf1ff;color:#1f5ed8; }
+  .cta-primary{ background:#1a73e8;border:none;color:#fff;border-radius:14px;padding:10px 16px;font-weight:700;box-shadow:0 8px 20px rgba(26,115,232,.25);}
+  .form-hint{ font-size:.825rem; color:#6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="row g-4">
+
+    <!-- LEFT: profile -->
+    <div class="col-12 col-lg-4">
+      <div class="card-soft p-3 p-lg-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="icon-badge" style="width:72px;height:72px;border-radius:50%;font-size:24px;">
+            {{ (patient.user.username[0] if patient and patient.user and patient.user.username else current_user.username[0])|upper }}
+          </div>
+          <div>
+            <h5 class="mb-1">{{ patient.user.username if patient and patient.user else current_user.username }}</h5>
+            <div class="text-muted small">{{ patient.user.email if patient and patient.user and patient.user.email else "" }}</div>
+          </div>
+        </div>
+
+        <div class="mt-3 d-grid gap-2">
+          <a class="btn btn-light" href="{{ url_for('hospital.patient_files') }}">
+            <i class="bi bi-folder2-open me-2"></i> Medical Files
+          </a>
+          <a class="btn btn-light" href="{{ url_for('hospital.patient_bills') }}">
+            <i class="bi bi-receipt me-2"></i> Bills
+          </a>
+          <a class="btn btn-light" href="{{ url_for('hospital.patient_prescriptions') }}">
+            <i class="bi bi-capsule me-2"></i> Prescriptions
+          </a>
+          <a class="btn btn-light" href="{{ url_for('hospital.patient_notes') }}">
+            <i class="bi bi-journal-text me-2"></i> Notes
+          </a>
+          <a class="btn btn-outline-primary" href="{{ url_for('hospital.patient_profile') }}">
+            <i class="bi bi-person-badge me-2"></i> View Profile
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Upcoming + Book widget -->
+    <div class="col-12 col-lg-8">
+      <div class="card-soft p-3 p-lg-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <div class="icon-badge"><i class="bi bi-calendar4-week"></i></div>
+            <h5 class="mb-0">Upcoming Appointments</h5>
+          </div>
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary rounded-3" href="{{ url_for('hospital.patient_appointments') }}">View all</a>
+            <a class="btn btn-outline-secondary rounded-3" href="/patient/bed">My Beds</a>
+          </div>
+        </div>
+        <div class="mt-3">
+          {% set upcoming = appointments_upcoming if appointments_upcoming is defined else [] %}
+          {% if upcoming|length == 0 %}
+            <div class="alert alert-light mb-0">No upcoming appointments. Book your next visit.</div>
+          {% else %}
+            <div class="list-group list-group-flush">
+              {% for ap in upcoming %}
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="badge rounded-pill bg-primary-subtle text-primary">
+                      <i class="bi bi-clock-history me-1"></i>
+                      {{ ap.scheduled_at.strftime("%d %b %Y, %I:%M %p") if ap.scheduled_at else "-" }}
+                    </span>
+                    <span class="text-muted small">{{ ap.reason or "—" }}</span>
+                  </div>
+                  <span class="badge rounded-pill bg-primary">{{ ap.status|capitalize }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- BOOK APPOINTMENT -->
+      <div class="card-soft p-3 p-lg-4 position-relative">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="icon-badge"><i class="bi bi-plus-square"></i></div>
+          <h5 class="mb-0">Book Appointment</h5>
+        </div>
+
+        <form id="apptSearchForm" class="row g-2 align-items-end">
+          <div class="col-12 col-md-4">
+            <label class="form-label">Specialization (or Department)</label>
+            {% set SPEC_DEFAULTS = [
+              "Cardiology","Dermatology","Endocrinology","ENT",
+              "Gastroenterology","General Medicine","Hematology","Nephrology",
+              "Neurology","Obstetrics & Gynecology","Oncology","Ophthalmology",
+              "Orthopedics","Pediatrics","Psychiatry","Pulmonology","Rheumatology","Urology"
+            ] %}
+            {% set spec_list = (specializations if specializations is defined and specializations else SPEC_DEFAULTS) %}
+            <select class="form-select" id="selSpec">
+              <option value="">Any</option>
+              {% for s in spec_list %}
+              <option value="{{ s }}">{{ s }}</option>
+              {% endfor %}
+            </select>
+            <div class="form-hint">Choose a specialization or pick “Any”.</div>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-control" id="selDate" required>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">Time</label>
+            <input type="time" class="form-control" id="selTime" required>
+          </div>
+
+          <div class="col-12 col-md-2">
+            <button type="button" class="btn cta-primary w-100" id="btnFind">
+              <i class="bi bi-search me-1"></i> Find
+            </button>
+          </div>
+
+          <!-- Reason for visit -->
+          <div class="col-12">
+            <label class="form-label">Reason for visit (optional)</label>
+            <textarea class="form-control" id="selReason" rows="2" placeholder="e.g., chest pain for two days, dizziness..."></textarea>
+          </div>
+        </form>
+
+        <div class="row g-2 mt-3">
+          <div class="col-12 col-md-8">
+            <label class="form-label">Available Doctors</label>
+            <select id="doctorSelect" class="form-select" disabled>
+              <option value="">No results yet</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-4 d-flex align-items-end">
+            <div class="d-flex gap-2 w-100">
+              <button id="btnBook" class="btn btn-success w-100" disabled>
+                <i class="bi bi-check2-circle me-1"></i> Book Selected Slot
+              </button>
+              <button id="btnClear" class="btn btn-outline-secondary">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="feedback" class="mt-3"></div>
+      </div>
+    </div>
+
+    <!-- Files -->
+    <div class="col-12">
+      <div class="card-soft p-3 p-lg-4">
+        <h5 class="mb-2">Medical Files</h5>
+        <div class="alert alert-light mb-0">No files yet.</div>
+      </div>
+    </div>
+
+    <!-- Trends -->
+    <div class="col-12">
+      <div class="card-soft p-3 p-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="icon-badge"><i class="bi bi-activity"></i></div>
+          <h5 class="mb-0">Health Trends</h5>
+        </div>
+        <canvas id="patientTrends" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  // Trends (unchanged)
+  const el = document.getElementById('patientTrends');
+  if (el){
+    const labels = ({{ (trend_labels if trend_labels is defined else ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"])|tojson }});
+    const values = ({{ (trend_values if trend_values is defined else [0.2,0.7,0.4,1.8,1.1,0.6,1.2])|tojson }});
+    const ctx = el.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, el.height*1.2);
+    grad.addColorStop(0, 'rgba(26,115,232,0.35)'); grad.addColorStop(1, 'rgba(26,115,232,0.02)');
+    new Chart(ctx, { type:'line',
+      data:{ labels, datasets:[{ data:values, fill:true, backgroundColor:grad, borderColor:'rgba(26,115,232,0.9)', pointRadius:0, tension:0.35 }]},
+      options:{ plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{beginAtZero:true, grid:{color:'rgba(0,0,0,0.05)'}}}}
+    });
+  }
+
+  // Booking flow
+  const selSpec = document.getElementById('selSpec');
+  const selDate = document.getElementById('selDate');
+  const selTime = document.getElementById('selTime');
+  const selReason = document.getElementById('selReason');
+  const btnFind = document.getElementById('btnFind');
+  const doctorSelect = document.getElementById('doctorSelect');
+  const btnBook = document.getElementById('btnBook');
+  const btnClear = document.getElementById('btnClear');
+  const feedback = document.getElementById('feedback');
+
+  function setFeedback(html, cls='alert alert-info'){ feedback.className = cls; feedback.innerHTML = html; }
+  function clearFeedback(){ feedback.className = ''; feedback.innerHTML = ''; }
+
+  btnFind?.addEventListener('click', async () => {
+    clearFeedback();
+    doctorSelect.innerHTML = '<option value="">Loading…</option>';
+    doctorSelect.disabled = true;
+    btnBook.disabled = true;
+
+    const spec = (selSpec?.value || '').trim();
+    if (!selDate.value){ setFeedback('Please select a date.', 'alert alert-warning'); return; }
+    if (!selTime.value){ setFeedback('Please select a time.', 'alert alert-warning'); return; }
+
+    const qs = new URLSearchParams();
+    if (spec) qs.set('specialization', spec);
+    qs.set('date', selDate.value);
+    qs.set('time', selTime.value);
+
+    try{
+      const r = await fetch(`/appointments/available-doctors?${qs.toString()}`);
+      if (!r.ok){ setFeedback('Failed to load available doctors.', 'alert alert-danger'); return; }
+      const j = await r.json();
+      const docs = j.doctors || [];
+      if (!docs.length){
+        doctorSelect.innerHTML = '<option value="">No doctors available for this time.</option>';
+        doctorSelect.disabled = true; btnBook.disabled = true; return;
+      }
+      doctorSelect.disabled = false;
+      doctorSelect.innerHTML = '<option value="">Select a doctor…</option>';
+      for (const d of docs){
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = `${d.name}${d.specialization ? ' — ' + d.specialization : ''}`;
+        doctorSelect.appendChild(opt);
+      }
+    }catch(e){ setFeedback('Network error while loading doctors.', 'alert alert-danger'); }
+  });
+
+  doctorSelect?.addEventListener('change', () => {
+    clearFeedback();
+    btnBook.disabled = !doctorSelect.value;
+  });
+
+  btnBook?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    clearFeedback();
+    const doctor_id = parseInt(doctorSelect.value || '0', 10);
+    if (!doctor_id){ setFeedback('Please select a doctor.', 'alert alert-warning'); return; }
+    const payload = { doctor_id, date: selDate.value, start: selTime.value, reason: (selReason.value || '').trim() };
+    try{
+      const r = await fetch('/appointments/book', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      if (r.status === 201){
+        const j = await r.json();
+        setFeedback(`Booked! Appointment #${j.appointment_id} at ${j.scheduled_at}.`, 'alert alert-success');
+        btnBook.disabled = true;
+      }else{
+        const j = await r.json().catch(()=>({}));
+        setFeedback(`Could not book: ${j.description || r.statusText}`, 'alert alert-danger');
+      }
+    }catch(err){ setFeedback('Booking failed due to a network error.', 'alert alert-danger'); }
+  });
+
+  btnClear?.addEventListener('click', (e) => {
+    e.preventDefault();
+    clearFeedback();
+    selSpec.selectedIndex = 0;
+    selDate.value = ''; selTime.value = '';
+    selReason.value = '';
+    doctorSelect.innerHTML = '<option value="">No results yet</option>';
+    doctorSelect.disabled = true; btnBook.disabled = true;
+  });
+</script>
+{% endblock %}

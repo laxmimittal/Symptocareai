@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h3 class="mb-3">Appointments</h3>
+
+  <ul class="nav nav-pills mb-3" id="apptTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#upcoming" type="button" role="tab">Upcoming</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#past" type="button" role="tab">Past</button>
+    </li>
+  </ul>
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+      <div class="list-group shadow-sm">
+        {% for a in upcoming %}
+        <div class="list-group-item d-flex justify-content-between">
+          <div>
+            {{ a.scheduled_at.strftime('%d %b %Y, %I:%M %p') }} —
+            <span class="badge bg-secondary">{{ a.status|capitalize }}</span>
+          </div>
+          <div class="small">{{ a.reason or '' }}</div>
+        </div>
+        {% else %}
+        <div class="list-group-item">No upcoming appointments.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="tab-pane fade" id="past" role="tabpanel">
+      <div class="list-group shadow-sm">
+        {% for a in past %}
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>{{ a.scheduled_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+            {% if a.status == 'completed' %}
+            <form method="post" action="{{ url_for('hospital.rate_doctor', appointment_id=a.id) }}" class="d-flex">
+              <select name="rating" class="form-select form-select-sm me-2" style="width:120px">
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★ (4)</option>
+                <option value="3">★★★ (3)</option>
+                <option value="2">★★ (2)</option>
+                <option value="1">★ (1)</option>
+              </select>
+              <input name="comment" class="form-control form-control-sm me-2" placeholder="Comment (optional)">
+              <button class="btn btn-sm btn-primary">Rate</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <div class="list-group-item">No past appointments.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <a class="btn btn-primary" href="{{ url_for('hospital.list_appointments') }}">Request New Appointment</a>
+  </div>
+</div>
+{% endblock %}

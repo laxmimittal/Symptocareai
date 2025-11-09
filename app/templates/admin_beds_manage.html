@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% block title %}Manage Beds{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Manage Beds</h2>
+    <a href="{{ url_for('admin.admin_beds_dashboard') }}" class="btn btn-outline-secondary">
+      Back to Live Dashboard
+    </a>
+  </div>
+  <p class="text-muted">Create single or bulk beds and manage them quickly.</p>
+
+  <!-- Row: Create / Bulk Range / Bulk Grid -->
+  <div class="row g-4 mb-4">
+    <!-- Single create -->
+    <div class="col-12 col-xl-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">New Bed</h5>
+          <form id="formCreate">
+            <div class="mb-3">
+              <label class="form-label">Ward</label>
+              <select class="form-select" id="c_ward" required>
+                {% set all_wards = ward_choices if ward_choices is defined else ['General','ICU','Ventilator','HDU','Pediatrics','Maternity','Isolation','Surgery'] %}
+                {% for w in all_wards %}
+                  <option value="{{ w }}">{{ w }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Bed #</label>
+              <input type="text" class="form-control" id="c_number" placeholder="e.g., G-06" required>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Create</button>
+          </form>
+          <p class="text-muted small mt-2 mb-0">
+            Ward+Number must be unique. No schema changes involved.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk – Range -->
+    <div class="col-12 col-xl-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Bulk Create — Range</h5>
+          <form id="formRange">
+            <div class="mb-3">
+              <label class="form-label">Ward</label>
+              <select class="form-select" id="r_ward" required>
+                {% for w in all_wards %}
+                  <option value="{{ w }}">{{ w }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Prefix</label>
+              <input type="text" class="form-control" id="r_prefix" placeholder="e.g., G">
+            </div>
+            <div class="row g-3">
+              <div class="col">
+                <label class="form-label">Start</label>
+                <input type="number" class="form-control" id="r_start" value="1" min="1" required>
+              </div>
+              <div class="col">
+                <label class="form-label">End</label>
+                <input type="number" class="form-control" id="r_end" value="50" min="1" required>
+              </div>
+            </div>
+            <button class="btn btn-outline-primary w-100 mt-3" type="submit">Create Range</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk – Grid -->
+    <div class="col-12 col-xl-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Bulk Create — Grid</h5>
+          <form id="formGrid">
+            <div class="mb-3">
+              <label class="form-label">Ward</label>
+              <select class="form-select" id="g_ward" required>
+                {% for w in all_wards %}
+                  <option value="{{ w }}">{{ w }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row g-3">
+              <div class="col">
+                <label class="form-label">Rows</label>
+                <input type="number" class="form-control" id="g_rows" placeholder="e.g., 3" min="1" required>
+              </div>
+              <div class="col">
+                <label class="form-label">Cols</label>
+                <input type="number" class="form-control" id="g_cols" placeholder="e.g., 10" min="1" required>
+              </div>
+            </div>
+            <div class="mt-3 mb-2">
+              <label class="form-label">Row Prefix (optional)</label>
+              <input type="text" class="form-control" id="g_row_prefix" placeholder="Default: A, B, C...">
+            </div>
+            <button class="btn btn-outline-primary w-100" type="submit">Create Grid</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List / Filters -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+          <label class="form-label">Ward</label>
+          <select class="form-select" id="f_ward">
+            <option value="">All</option>
+            {% for w in all_wards %}
+              <option value="{{ w }}">{{ w }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">Search</label>
+          <input type="text" class="form-control" id="f_query" placeholder="Bed # or Patient">
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+          <div class="form-check ms-auto">
+            <input class="form-check-input" type="checkbox" id="f_icu">
+            <label class="form-check-label" for="f_icu">ICU only</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive mt-3">
+        <table class="table align-middle">
+          <thead>
+            <tr class="table-light">
+              <th>Ward</th>
+              <th>Bed #</th>
+              <th>Status</th>
+              <th>Patient</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="beds_tbody">
+            <tr><td colspan="5" class="text-center text-muted py-4">No beds found.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center">
+        <div id="pager_text" class="text-muted small">Page 1 — showing 0 of 0</div>
+        <div class="btn-group">
+          <button class="btn btn-outline-secondary btn-sm" id="btn_prev" disabled>Prev</button>
+          <button class="btn btn-outline-secondary btn-sm" id="btn_next" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast / Alerts -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+  <div id="app_toast" class="toast align-items-center text-white bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toast_body">Done.</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  // --- Tiny toast helper ---
+  let toastEl = document.getElementById('app_toast');
+  let toastBody = document.getElementById('toast_body');
+  let bsToast = null;
+  function showToast(msg, type='primary') {
+    toastEl.className = 'toast align-items-center text-white bg-' + type + ' border-0';
+    toastBody.textContent = msg;
+    if (!bsToast) { bsToast = new bootstrap.Toast(toastEl, { delay: 2200 }); }
+    bsToast.show();
+  }
+
+  // --- API helpers ---
+  async function postJSON(url, payload) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload || {})
+    });
+    const txt = await r.text();
+    let data = {};
+    try { data = JSON.parse(txt); } catch(e) { data = { ok:false, error: txt }; }
+    if (!r.ok || data.ok === false) {
+      throw new Error(data.error || ('HTTP ' + r.status));
+    }
+    return data;
+  }
+
+  // --- List / paging ---
+  let page = 1, size = 20, total = 0;
+
+  const fWard = document.getElementById('f_ward');
+  const fQuery = document.getElementById('f_query');
+  const fICU  = document.getElementById('f_icu');
+  const tbody = document.getElementById('beds_tbody');
+  const pagerText = document.getElementById('pager_text');
+  const btnPrev = document.getElementById('btn_prev');
+  const btnNext = document.getElementById('btn_next');
+
+  async function loadList(reset=false) {
+    if (reset) page = 1;
+    const params = new URLSearchParams({
+      page: page, size: size, sort: 'ward', dir: 'asc'
+    });
+    if (fWard.value) params.set('ward', fWard.value);
+    if (fQuery.value.trim()) params.set('q', fQuery.value.trim());
+    if (fICU.checked) params.set('icu', '1');
+
+    const r = await fetch(`{{ url_for('admin.api_beds_list') }}?` + params.toString());
+    const data = await r.json();
+
+    tbody.innerHTML = '';
+    if (!data.beds || data.beds.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No beds found.</td></tr>`;
+    } else {
+      for (const b of data.beds) {
+        const badge =
+          b.status === 'occupied' ? 'danger' :
+          b.status === 'free' ? 'success' :
+          b.status === 'cleaning' ? 'warning' :
+          b.status === 'ready' ? 'info' : 'secondary';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${b.ward}</td>
+          <td>${b.number}</td>
+          <td><span class="badge bg-${badge} text-uppercase">${b.status}</span></td>
+          <td>${b.patient}</td>
+          <td class="text-end">
+            <!-- actions could be wired as needed -->
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    total = data.total || 0;
+    const start = (page - 1) * size + 1;
+    const end = Math.min(page * size, total);
+    pagerText.textContent = `Page ${page} — showing ${total ? `${start}-${end}` : '0'} of ${total}`;
+
+    btnPrev.disabled = (page <= 1);
+    btnNext.disabled = (page * size >= total);
+  }
+
+  btnPrev.addEventListener('click', () => { if (page > 1) { page -= 1; loadList(); } });
+  btnNext.addEventListener('click', () => { if (page * size < total) { page += 1; loadList(); } });
+  fWard.addEventListener('change', () => loadList(true));
+  fQuery.addEventListener('input', () => loadList(true));
+  fICU.addEventListener('change', () => loadList(true));
+
+  // --- Forms wiring ---
+  document.getElementById('formCreate').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ward = document.getElementById('c_ward').value.trim();
+    const number = document.getElementById('c_number').value.trim();
+    if (!ward || !number) return;
+    try {
+      await postJSON('{{ url_for("admin.admin_beds_create") }}', { ward, number });
+      showToast('Bed created successfully', 'success');
+      document.getElementById('c_number').value = '';
+      await loadList(true);
+      // live dashboard will pick it up on its polling; nothing else required
+    } catch (err) {
+      showToast(err.message || 'Failed to create bed', 'danger');
+    }
+  });
+
+  document.getElementById('formRange').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ward = document.getElementById('r_ward').value.trim();
+    const prefix = document.getElementById('r_prefix').value.trim();
+    const start = parseInt(document.getElementById('r_start').value || '0', 10);
+    const end = parseInt(document.getElementById('r_end').value || '0', 10);
+    if (!ward || !prefix || !start || !end || end < start) {
+      showToast('Please fill Ward, Prefix, and a valid Start/End', 'warning');
+      return;
+    }
+    try {
+      const out = await postJSON('{{ url_for("admin.admin_beds_bulk") }}', { ward, prefix, start, end });
+      const created = out.created || 0;
+      showToast(`Range created: ${created} bed(s)`, created ? 'success' : 'info');
+      await loadList(true);
+    } catch (err) {
+      showToast(err.message || 'Failed to create range', 'danger');
+    }
+  });
+
+  document.getElementById('formGrid').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ward = document.getElementById('g_ward').value.trim();
+    const rows = parseInt(document.getElementById('g_rows').value || '0', 10);
+    const cols = parseInt(document.getElementById('g_cols').value || '0', 10);
+    const row_prefix = document.getElementById('g_row_prefix').value.trim();
+    if (!ward || !rows || !cols) {
+      showToast('Please fill Ward, Rows and Cols', 'warning');
+      return;
+    }
+    try {
+      const out = await postJSON('{{ url_for("admin.admin_beds_bulk") }}', { ward, rows, cols, row_prefix });
+      const created = out.created || 0;
+      showToast(`Grid created: ${created} bed(s)`, created ? 'success' : 'info');
+      await loadList(true);
+    } catch (err) {
+      showToast(err.message || 'Failed to create grid', 'danger');
+    }
+  });
+
+  // initial load
+  loadList(true);
+})();
+</script>
+{% endblock %}

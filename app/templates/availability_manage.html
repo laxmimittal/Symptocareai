@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Manage Availability · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  .card-soft{ border:0; border-radius:18px; background:#fff; box-shadow:0 14px 32px rgba(33,80,160,.10); }
+  .btn-pill{ border-radius:999px; }
+  .mini{ font-size:.9rem; color:#64748b; }
+  .table-sm td, .table-sm th { padding:.4rem .6rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="card-soft p-3 p-lg-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Manage Weekly Availability</h5>
+      <a href="{{ url_for('hospital.doctor_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
+    <div class="mini mb-3">Doctor: {{ doctor.user.username if doctor and doctor.user else 'Doctor' }}</div>
+
+    <!-- Add weekly slot -->
+    <div class="row g-2 align-items-end mb-2">
+      <div class="col-12 col-md-3">
+        <label class="form-label">Day</label>
+        <select id="day" class="form-select">
+          {% for d in day_labels %}
+          <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">Start</label>
+        <input id="start" type="time" class="form-control">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">End</label>
+        <input id="end" type="time" class="form-control">
+      </div>
+      <div class="col-12 col-md-3">
+        <button id="addSlot" class="btn btn-primary w-100 btn-pill">Add</button>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <h6 class="mb-0">Your weekly slots</h6>
+      <button id="clearAll" class="btn btn-outline-danger btn-sm">Clear all</button>
+    </div>
+
+    <div class="table-responsive mt-2">
+      <table class="table table-sm">
+        <thead><tr><th>Day</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="slotsBody"><tr><td colspan="4" class="text-muted">No slots yet.</td></tr></tbody>
+      </table>
+    </div>
+
+    <hr class="my-3">
+
+    <!-- Breaks -->
+    <h6>Breaks</h6>
+    <div class="row g-2 align-items-end mb-2">
+      <div class="col-12 col-md-3">
+        <label class="form-label">Day</label>
+        <select id="breakDay" class="form-select">
+          {% for d in day_labels %}
+          <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">Start</label>
+        <input id="breakStart" type="time" class="form-control">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label">End</label>
+        <input id="breakEnd" type="time" class="form-control">
+      </div>
+      <div class="col-12 col-md-3">
+        <button id="addBreak" class="btn btn-outline-primary w-100 btn-pill">Add break</button>
+      </div>
+    </div>
+
+    <div class="table-responsive mt-2">
+      <table class="table table-sm">
+        <thead><tr><th>Day</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="breaksBody"><tr><td colspan="4" class="text-muted">No breaks added.</td></tr></tbody>
+      </table>
+    </div>
+
+    <hr class="my-3">
+
+    <!-- Holidays/Exceptions -->
+    <h6>Holidays / Exceptions</h6>
+    <div class="row g-2 align-items-end mb-2">
+      <div class="col-12 col-md-3">
+        <label class="form-label">Date</label>
+        <input id="exDate" type="date" class="form-control">
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Reason (optional)</label>
+        <input id="exReason" type="text" class="form-control" placeholder="Festival / Conference / Personal">
+      </div>
+      <div class="col-12 col-md-3">
+        <button id="addException" class="btn btn-outline-primary w-100 btn-pill">Add holiday</button>
+      </div>
+    </div>
+
+    <div class="table-responsive mt-2">
+      <table class="table table-sm">
+        <thead><tr><th>Date</th><th>Reason</th><th></th></tr></thead>
+        <tbody id="exceptionsBody"><tr><td colspan="3" class="text-muted">No holidays yet.</td></tr></tbody>
+      </table>
+    </div>
+
+    <div id="msg" class="alert alert-info mt-3">Patients will see these as your available windows when booking.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const docId = {{ doctor.id }};
+  const api = `/availability/doctor/${docId}/api`;
+  const msg = document.getElementById('msg');
+
+  function showInfo(text, cls='alert-info'){
+    msg.className = `alert ${cls} mt-3`;
+    msg.textContent = text;
+  }
+
+  async function loadAll(){
+    const r = await fetch(api);
+    const j = await r.json();
+    if(!j.ok){ showInfo(j.error || 'Failed to load', 'alert-danger'); return; }
+    renderTable('slotsBody', j.slots, ['day','start_time','end_time'], 'slot');
+    renderTable('breaksBody', j.breaks, ['day','start_time','end_time'], 'break');
+    renderTable('exceptionsBody', j.exceptions, ['date','reason'], 'exception');
+  }
+
+  function renderTable(tbodyId, rows, cols, type){
+    const body = document.getElementById(tbodyId);
+    body.innerHTML = '';
+    if(!rows || !rows.length){
+      const td = document.createElement('td');
+      td.colSpan = cols.length + 1;
+      td.className = 'text-muted';
+      td.textContent = 'No records.';
+      const tr = document.createElement('tr'); tr.appendChild(td); body.appendChild(tr);
+      return;
+    }
+    rows.forEach(r=>{
+      const tr = document.createElement('tr');
+      cols.forEach(c=>{
+        const td = document.createElement('td');
+        td.textContent = r[c] ?? '';
+        tr.appendChild(td);
+      });
+      const tdAct = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm btn-outline-danger';
+      btn.textContent = 'Delete';
+      btn.onclick = async ()=>{
+        await fetch(api, { method:'DELETE',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ type, id: r.id })
+        });
+        loadAll();
+      };
+      tdAct.appendChild(btn);
+      tr.appendChild(tdAct);
+      body.appendChild(tr);
+    });
+  }
+
+  document.getElementById('addSlot').onclick = async ()=>{
+    const day = document.getElementById('day').value;
+    const start = document.getElementById('start').value;
+    const end = document.getElementById('end').value;
+    const r = await fetch(api, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'add_slot', day, start, end })
+    });
+    const j = await r.json();
+    if(!j.ok){ showInfo(j.error || 'Failed to add slot', 'alert-danger'); return; }
+    showInfo('Slot added.');
+    renderTable('slotsBody', j.slots, ['day','start_time','end_time'], 'slot');
+  };
+
+  document.getElementById('clearAll').onclick = async ()=>{
+    if(!confirm('Clear all weekly slots?')) return;
+    await fetch(api, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'clear_all' })
+    });
+    loadAll();
+  };
+
+  document.getElementById('addBreak').onclick = async ()=>{
+    const day = document.getElementById('breakDay').value;
+    const start = document.getElementById('breakStart').value;
+    const end = document.getElementById('breakEnd').value;
+    const r = await fetch(api, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'add_break', day, start, end })
+    });
+    const j = await r.json();
+    if(!j.ok){ showInfo(j.error || 'Failed to add break', 'alert-danger'); return; }
+    showInfo('Break added.');
+    renderTable('breaksBody', j.breaks, ['day','start_time','end_time'], 'break');
+  };
+
+  document.getElementById('addException').onclick = async ()=>{
+    const d = document.getElementById('exDate').value;
+    const reason = document.getElementById('exReason').value;
+    const r = await fetch(api, {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'add_exception', date: d, reason })
+    });
+    const j = await r.json();
+    if(!j.ok){ showInfo(j.error || 'Failed to add holiday', 'alert-danger'); return; }
+    showInfo('Holiday/exception saved.');
+    renderTable('exceptionsBody', j.exceptions, ['date','reason'], 'exception');
+  };
+
+  loadAll();
+})();
+</script>
+{% endblock %}

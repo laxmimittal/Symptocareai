@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.user.username if doc.user else ('Doctor #' ~ doc.id) }} · Schedule · Admin · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  body { background: linear-gradient(180deg,#eaf3ff 0%,#e4edff 30%,#eaf7ff 100%) !important; }
+  .card-soft{ border-radius:18px; box-shadow:0 16px 40px rgba(27,78,162,0.12); background:#fff; border:0; }
+  .slot{ background:#eef7ff; border-radius:10px; padding:6px 10px; display:inline-block; margin:2px 6px 2px 0; }
+  .break{ background:#ffeef0; border-radius:10px; padding:4px 8px; display:inline-block; margin:2px 6px 2px 0; }
+  .closed{ background:#fff3cd; border-radius:10px; padding:4px 8px; display:inline-block; margin:2px 6px 2px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">
+      {{ doc.user.username if doc.user and doc.user.username else ("Doctor #" ~ doc.id) }}
+    </h3>
+    <small class="text-muted">Specialization: {{ doc.specialization or "—" }}</small>
+  </div>
+  <div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.admin_doctor_schedule_list') }}">Back</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="card-soft p-3">
+      <h5 class="mb-3">Weekly Availability</h5>
+      {% for i in range(7) %}
+      <div class="mb-3">
+        <div class="fw-semibold mb-1">{{ WEEKDAYS[i] }}</div>
+        {% set list = by_day_av[i] %}
+        {% if list|length == 0 %}
+          <div class="text-muted">No availability set.</div>
+        {% else %}
+          {% for a in list %}
+            <span class="slot">
+              {{ a.start_time.strftime("%H:%M") }} → {{ a.end_time.strftime("%H:%M") }}
+              <span class="text-muted small">
+                {% if a.slot_duration_min %} • slot {{ a.slot_duration_min }}m{% endif %}
+                {% if a.buffer_min %} • buffer {{ a.buffer_min }}m{% endif %}
+                {% if a.max_per_slot %} • cap {{ a.max_per_slot }}{% endif %}
+              </span>
+            </span>
+          {% endfor %}
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card-soft p-3 mt-3">
+      <h5 class="mb-3">Breaks</h5>
+      {% for i in range(7) %}
+      <div class="mb-2">
+        <div class="fw-semibold mb-1">{{ WEEKDAYS[i] }}</div>
+        {% set list = by_day_br[i] %}
+        {% if list|length == 0 %}
+          <div class="text-muted">—</div>
+        {% else %}
+          {% for b in list %}
+            <span class="break">{{ b.break_start.strftime("%H:%M") }} → {{ b.break_end.strftime("%H:%M") }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="card-soft p-3">
+      <h5 class="mb-3">Exceptions (next 60 entries)</h5>
+      {% if exceptions|length == 0 %}
+        <div class="text-muted">No exceptions recorded.</div>
+      {% else %}
+        <ul class="list-group list-group-flush">
+          {% for ex in exceptions %}
+          <li class="list-group-item px-0">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fw-semibold">{{ ex.date.strftime("%d %b %Y") }}</div>
+                <div class="small text-muted">{{ ex.notes or "" }}</div>
+              </div>
+              <div>
+                {% if ex.is_closed %}
+                  <span class="closed">Closed</span>
+                {% else %}
+                  {% if ex.custom_start and ex.custom_end %}
+                  <span class="slot">{{ ex.custom_start.strftime("%H:%M") }} → {{ ex.custom_end.strftime("%H:%M") }}</span>
+                  {% else %}
+                  <span class="text-muted small">Default hours</span>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

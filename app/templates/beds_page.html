@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <h3>Wards & Beds</h3>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Left: Ward list with beds -->
+    <div class="col-md-8">
+      {% for w in wards %}
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ w.info.name }}</strong> — <small class="text-muted">{{ w.info.ward_type }}</small>
+            <div class="small text-muted">Total beds: {{ w.info.total_beds }}</div>
+          </div>
+          <div>
+            <button class="btn btn-sm btn-primary" onclick="openAllocateModal({{ w.info.id }}, '{{ w.info.name }}')">Allocate Bed</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- show bed buttons -->
+          <div class="d-flex flex-wrap gap-2">
+            {% for b in w.beds %}
+              {% set is_available = (b.status == 'available' or b.status == 'vacant' or b.status is none) %}
+              <div class="text-center">
+                <button
+                  class="btn {% if is_available %}btn-success{% else %}btn-danger{% endif %} btn-sm"
+                  style="min-width:72px;"
+                  {% if not is_available %}
+                    onclick="releaseBed({{ b.id }})"
+                    title="Click to release this bed"
+                  {% endif %}
+                >
+                  {{ b.bed_no or ('Bed-' ~ b.id) }}
+                </button>
+                <div class="small text-muted">ID: {{ b.id }}</div>
+                <div class="small">
+                  {% if b.patient_id %}
+                    Patient: {{ b.patient_id }}
+                  {% else %}
+                    &nbsp;
+                  {% endif %}
+                </div>
+              </div>
+            {% else %}
+              <div class="text-muted">No beds in this ward.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Right: quick stats / actions -->
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-header"><strong>Legends & Actions</strong></div>
+        <div class="card-body">
+          <p><span class="badge bg-success">Available</span> &nbsp; <span class="badge bg-danger">Occupied</span></p>
+          <p class="small text-muted">Click an occupied bed button to release it (set it available).</p>
+          <hr>
+          <h6>Quick Allocate</h6>
+          <p class="small">Select ward then assign a patient (by ID) to the first available bed.</p>
+          <button class="btn btn-outline-primary btn-sm" onclick="openAllocateModal(null, null)">Open Allocate Modal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><strong>Notes</strong></div>
+        <div class="card-body small text-muted">
+          - Beds are shown per ward. <br>
+          - Allocation finds the first available bed in the selected ward. <br>
+          - Ensure patients exist before allocation (use patient ID).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Allocate Modal -->
+<div class="modal fade" id="allocateModal" tabindex="-1" aria-labelledby="allocateModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="allocateForm" class="modal-content" onsubmit="return submitAllocate(event)">
+      <div class="modal-header">
+        <h5 class="modal-title" id="allocateModalLabel">Allocate Bed</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="alloc_ward_id" name="ward_id">
+        <div class="mb-3">
+          <label for="alloc_ward_name" class="form-label">Ward</label>
+          <input type="text" id="alloc_ward_name" class="form-control" readonly>
+        </div>
+        <div class="mb-3">
+          <label for="alloc_patient_id" class="form-label">Patient ID</label>
+          <input type="number" id="alloc_patient_id" name="patient_id" class="form-control" required>
+        </div>
+        <div id="alloc_result" class="alert d-none"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Allocate</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // helpers to show bootstrap modal
+  const allocateModalEl = document.getElementById('allocateModal');
+  const allocateModal = new bootstrap.Modal(allocateModalEl);
+
+  function openAllocateModal(wardId, wardName){
+    document.getElementById('alloc_ward_id').value = wardId || '';
+    document.getElementById('alloc_ward_name').value = wardName || (wardId ? 'Ward ' + wardId : '');
+    document.getElementById('alloc_patient_id').value = '';
+    document.getElementById('alloc_result').classList.add('d-none');
+    allocateModal.show();
+  }
+
+  async function submitAllocate(e){
+    e.preventDefault();
+    const ward_id = document.getElementById('alloc_ward_id').value;
+    const patient_id = document.getElementById('alloc_patient_id').value;
+    const resultEl = document.getElementById('alloc_result');
+
+    if(!ward_id || !patient_id){
+      resultEl.className = 'alert alert-warning';
+      resultEl.textContent = 'Please provide ward and patient id';
+      resultEl.classList.remove('d-none');
+      return false;
+    }
+
+    try {
+      const resp = await fetch('{{ url_for("hospital.allocate_bed") }}', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ward_id: Number(ward_id), patient_id: Number(patient_id)})
+      });
+      const data = await resp.json();
+      if(resp.ok && data.success){
+        resultEl.className = 'alert alert-success';
+        resultEl.textContent = 'Bed allocated: ' + data.bed_id;
+        resultEl.classList.remove('d-none');
+        // small delay then reload page to update UI
+        setTimeout(()=> location.reload(), 800);
+      } else {
+        resultEl.className = 'alert alert-danger';
+        resultEl.textContent = data.error || 'Allocation failed';
+        resultEl.classList.remove('d-none');
+      }
+    } catch(err){
+      resultEl.className = 'alert alert-danger';
+      resultEl.textContent = String(err);
+      resultEl.classList.remove('d-none');
+    }
+    return false;
+  }
+
+  async function releaseBed(bed_id){
+    if(!confirm("Release this bed (mark available)?")) return;
+    try {
+      const resp = await fetch('{{ url_for("hospital.release_bed") }}', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({bed_id: Number(bed_id)})
+      });
+      const data = await resp.json();
+      if(resp.ok && data.success){
+        // refresh to show updated state
+        location.reload();
+      } else {
+        alert('Failed to release: ' + (data.error || 'Unknown error'));
+      }
+    } catch(err){
+      alert('Failed to release: ' + err);
+    }
+  }
+</script>
+{% endblock %}

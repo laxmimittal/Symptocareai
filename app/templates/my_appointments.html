@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}My Appointments · SymptoCare{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">My Appointments</h3>
+  <a class="btn btn-primary" href="{{ url_for('hospital.book_appointment') }}">Book New Appointment</a>
+</div>
+
+{% if appointments and appointments|length %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Doctor</th>
+          <th>When</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td>{{ a.id }}</td>
+          <td>
+            {% if a.doctor and a.doctor.user %}
+              Dr. {{ a.doctor.user.username or a.doctor.user.email }}
+              {% if a.doctor.specialization %}<div class="text-muted small">{{ a.doctor.specialization }}</div>{% endif %}
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.scheduled_at %}
+              {{ a.scheduled_at.strftime("%d %b %Y, %I:%M %p") }}
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>{{ a.reason or '—' }}</td>
+          <td>
+            {% set s = (a.status or '').lower() %}
+            {% if s == 'approved' %}
+              <span class="badge bg-success">Approved</span>
+            {% elif s == 'pending' %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% elif s == 'rejected' %}
+              <span class="badge bg-danger">Rejected</span>
+            {% elif s == 'completed' %}
+              <span class="badge bg-primary">Completed</span>
+            {% elif s == 'scheduled' %}
+              <span class="badge bg-info text-dark">Scheduled</span>
+            {% elif s == 'cancelled' %}
+              <span class="badge bg-secondary">Cancelled</span>
+            {% else %}
+              <span class="badge bg-light text-dark">{{ a.status or '—' }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if (a.status or '').lower() == 'completed' %}
+              <!-- Rate doctor (only after completion) -->
+              <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#rate-{{ a.id }}">
+                Rate Doctor
+              </button>
+            {% else %}
+              <span class="text-muted small">No actions</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% if (a.status or '').lower() == 'completed' %}
+        <tr class="collapse" id="rate-{{ a.id }}">
+          <td colspan="6">
+            <form class="row g-2 align-items-center" method="post" action="{{ url_for('hospital.patient_rate_doctor', appointment_id=a.id) }}">
+              <div class="col-auto">
+                <label class="col-form-label">Rating</label>
+              </div>
+              <div class="col-auto">
+                <select name="rating" class="form-select form-select-sm">
+                  <option value="5">★★★★★ (5)</option>
+                  <option value="4">★★★★☆ (4)</option>
+                  <option value="3">★★★☆☆ (3)</option>
+                  <option value="2">★★☆☆☆ (2)</option>
+                  <option value="1">★☆☆☆☆ (1)</option>
+                </select>
+              </div>
+              <div class="col">
+                <input type="text" name="comment" class="form-control form-control-sm" placeholder="Optional comment (max 255 chars)">
+              </div>
+              <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary">Submit</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="text-center text-muted py-5">
+    <p class="mb-2">You don’t have any appointments yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('hospital.book_appointment') }}">Book your first appointment</a>
+  </div>
+{% endif %}
+{% endblock %}

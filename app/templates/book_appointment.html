@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Book Appointment</h2>
+  <p>Patient: {{ patient.user.username if patient and patient.user else 'Unknown' }}</p>
+
+  <form method="post">
+    <div class="mb-3">
+      <label for="doctor_id" class="form-label">Select Doctor</label>
+      <select name="doctor_id" id="doctor_id" class="form-control" required>
+        <option value="">-- choose doctor --</option>
+        {% for d in doctors %}
+          <option value="{{ d.id }}">{{ d.user.username if d.user else 'doc' }} — {{ d.specialization or 'General' }} ({{ d.years_experience }} yrs)</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="scheduled_at" class="form-label">Date & time</label>
+      <input type="datetime-local" class="form-control" name="scheduled_at" id="scheduled_at" required>
+      <div class="form-text">Use local date/time</div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Reason</label>
+      <input class="form-control" name="reason" placeholder="Short reason (optional)">
+    </div>
+
+    <button class="btn btn-primary" type="submit">Request Appointment</button>
+    <a href="{{ url_for('hospital.patient_dashboard') }}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

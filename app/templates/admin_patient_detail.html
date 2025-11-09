@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Patient · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<style>
+  .card-soft{border:0;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(33,80,160,.06);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Patient profile</h4>
+    <div>
+      <a class="btn btn-outline-secondary" href="{{ url_for('hospital.admin_patients') }}">Back to list</a>
+    </div>
+  </div>
+
+  <div class="card-soft p-3 mb-3">
+    <div class="row">
+      <div class="col-md-8">
+        <h5 class="mb-1">
+          {% if patient.user and (patient.user.username or patient.user.email) %}
+            {{ patient.user.username or patient.user.email }}
+          {% else %}
+            Patient {{ patient.id }}
+          {% endif %}
+        </h5>
+        <div class="meta">Email: {{ patient.user.email if (patient.user and patient.user.email) else '—' }}</div>
+        <div class="meta">Phone: {{ patient.phone or '—' }}</div>
+        <div class="meta">
+          Registered:
+          {% if patient.created_at %}
+            {{ patient.created_at.strftime('%Y-%m-%d') }}
+          {% else %}
+            —
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-md-4 text-md-end">
+        <a class="btn btn-outline-primary" href="{{ url_for('hospital.patient_profile') if (current_user.role=='patient' and patient.user_id==current_user.id) else '#' }}">Edit (if own)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary cards: appointments / bills / prescriptions -->
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <div class="card-soft p-3">
+        <h6 class="mb-1">Recent Appointments</h6>
+        <ul class="list-unstyled mb-0">
+          {% if appointments %}
+            {% for a in appointments %}
+              <li>#{{ a.id }} · {{ a.scheduled_at.strftime('%Y-%m-%d %H:%M') if a.scheduled_at else '—' }} · <strong>{{ a.status }}</strong></li>
+            {% endfor %}
+          {% else %}
+            <li class="text-muted">No appointments</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card-soft p-3">
+        <h6 class="mb-1">Recent Bills</h6>
+        <ul class="list-unstyled mb-0">
+          {% if bills %}
+            {% for b in bills %}
+              <li>#{{ b.id }} · {{ (b.amount if b.amount is not none else '—') }} · <span class="badge bg-{{ 'success' if b.status=='paid' else 'warning' }}">{{ b.status }}</span></li>
+            {% endfor %}
+          {% else %}
+            <li class="text-muted">No bills</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card-soft p-3">
+        <h6 class="mb-1">Recent Prescriptions</h6>
+        <ul class="list-unstyled mb-0">
+          {% if prescriptions %}
+            {% for p in prescriptions %}
+              <li>#{{ p.id }} · {{ p.created_at.strftime('%Y-%m-%d') if p.created_at else '—' }}</li>
+            {% endfor %}
+          {% else %}
+            <li class="text-muted">No prescriptions</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full details -->
+  <div class="card-soft p-3">
+    <h5>Details</h5>
+    <dl class="row">
+      <dt class="col-sm-3">Name</dt>
+      <dd class="col-sm-9">{{ patient.user.username if (patient.user and patient.user.username) else '—' }}</dd>
+
+      <dt class="col-sm-3">Email</dt>
+      <dd class="col-sm-9">{{ patient.user.email if (patient.user and patient.user.email) else '—' }}</dd>
+
+      <dt class="col-sm-3">Phone</dt>
+      <dd class="col-sm-9">{{ patient.phone or '—' }}</dd>
+
+      <dt class="col-sm-3">DOB</dt>
+      <dd class="col-sm-9">
+        {% if patient.dob %}
+          {{ patient.dob.strftime('%Y-%m-%d') }}
+        {% else %}
+          —
+        {% endif %}
+      </dd>
+
+      <dt class="col-sm-3">Gender</dt>
+      <dd class="col-sm-9">{{ patient.gender or '—' }}</dd>
+
+      <dt class="col-sm-3">Address</dt>
+      <dd class="col-sm-9">{{ patient.address or '—' }}</dd>
+
+      <dt class="col-sm-3">Allergies</dt>
+      <dd class="col-sm-9">{{ patient.allergies or '—' }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

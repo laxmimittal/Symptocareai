@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Appointments · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  .card-soft{border:0;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(33,80,160,.06);}
+  .table-actions a{margin-right:.4rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Appointments</h4>
+    <div class="d-flex gap-2">
+      <form class="d-flex" method="get" action="{{ url_for('hospital.admin_appointments') }}">
+        <select name="status" class="form-select form-select-sm me-2">
+          <option value="">All</option>
+          <option value="pending" {% if request.args.get('status')=='pending' %}selected{% endif %}>Pending</option>
+          <option value="approved" {% if request.args.get('status')=='approved' %}selected{% endif %}>Approved</option>
+          <option value="rejected" {% if request.args.get('status')=='rejected' %}selected{% endif %}>Rejected</option>
+          <option value="completed" {% if request.args.get('status')=='completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <input name="q" type="search" value="{{ request.args.get('q','') }}" placeholder="Search reason" class="form-control form-control-sm me-2">
+        <button class="btn btn-primary btn-sm">Filter</button>
+      </form>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('hospital.admin_appointments', format='csv') }}">Export CSV</a>
+    </div>
+  </div>
+
+  <div class="card-soft p-3 mb-3">
+    {% if appointments %}
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Scheduled</th>
+              <th>Doctor</th>
+              <th>Patient</th>
+              <th>Status</th>
+              <th>Reason</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in appointments %}
+            <tr>
+              <td>#{{ a.id }}</td>
+              <td>{{ a.scheduled_at.strftime('%Y-%m-%d %H:%M') if a.scheduled_at else '—' }}</td>
+              <td>
+                {% if a.doctor and a.doctor.user and a.doctor.user.username %}
+                  {{ a.doctor.user.username }}
+                {% else %}
+                  Doctor #{{ a.doctor_id or '—' }}
+                {% endif %}
+              </td>
+              <td>
+                {% if a.patient and a.patient.user and a.patient.user.username %}
+                  {{ a.patient.user.username }}
+                {% else %}
+                  Patient #{{ a.patient_id or '—' }}
+                {% endif %}
+              </td>
+              <td class="text-capitalize">{{ a.status or '—' }}</td>
+              <td class="text-truncate" style="max-width:240px">{{ a.reason or '' }}</td>
+              <td class="text-end table-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('hospital.admin_appointment_detail', aid=a.id) }}">View</a>
+                <!-- You can retain other admin actions (approve/mark) here if needed -->
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-light mb-0">No appointments found.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

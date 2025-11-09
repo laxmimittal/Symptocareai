@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Create Bill{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Create Bill</h3>
+    <a class="btn btn-outline-secondary" href="{{ url_for('hospital.admin_bills') }}">Back to Bills</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for c,m in messages %}
+      <div class="alert alert-{{ c }} alert-dismissible fade show">{{ m }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  <div class="card p-3" style="border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,.06);">
+    <form method="POST" id="billForm" class="d-grid gap-3">
+      <input type="hidden" name="items_json" id="items_json"/>
+
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label">Patient</label>
+          <select name="patient_id" class="form-select" required>
+            <option value="">Select patient…</option>
+            {% for p in patients %}
+              <option value="{{ p.id }}">{{ p.user.username if p.user else 'Patient #' ~ p.id }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Doctor (optional)</label>
+          <select name="doctor_id" class="form-select">
+            <option value="">—</option>
+            {% for d in doctors %}
+              <option value="{{ d.id }}">{{ d.user.username if d.user else 'Doctor #' ~ d.id }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Appointment (optional)</label>
+          <select name="appointment_id" class="form-select">
+            <option value="">—</option>
+            {% for a in appointments %}
+              <option value="{{ a.id }}">#{{ a.id }} — {{ a.scheduled_at.strftime('%Y-%m-%d %H:%M') if a.scheduled_at }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label">Notes (optional)</label>
+        <textarea class="form-control" name="notes" rows="2" placeholder="Additional info, discharge notes, etc."></textarea>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center">
+        <label class="form-label mb-0">Line Items</label>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary" id="addRowBtn">Add Row</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllBtn">Clear</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm align-middle" id="itemsTable">
+          <thead>
+            <tr>
+              <th>Item / Service</th>
+              <th style="width:120px;">Qty</th>
+              <th style="width:160px;">Unit Price</th>
+              <th style="width:160px;" class="text-end">Amount</th>
+              <th class="text-end" style="width:1%;">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3" class="text-end">Total</th>
+              <th class="text-end" id="grandTotal">0.00</th>
+              <th></th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" name="status">
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary">Create Bill</button>
+        <a class="btn btn-light" href="{{ url_for('hospital.admin_bills') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const tbody = document.querySelector('#itemsTable tbody');
+  const totalEl = document.getElementById('grandTotal');
+  const itemsJsonEl = document.getElementById('items_json');
+  const form = document.getElementById('billForm');
+
+  function addRow(data={}) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input class="form-control form-control-sm" placeholder="Consultation / Room / Test / Medicine" value="${esc(data.name||'')}"></td>
+      <td><input class="form-control form-control-sm qty" type="number" min="1" value="${esc(data.qty||1)}"></td>
+      <td><input class="form-control form-control-sm price" type="number" step="0.01" min="0" value="${esc(data.unit_price||data.price||0)}"></td>
+      <td class="text-end amount">0.00</td>
+      <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger rm">Remove</button></td>
+    `;
+    tbody.appendChild(tr);
+    tr.querySelector('.rm').addEventListener('click', ()=>{ tr.remove(); recalc(); });
+    tr.querySelector('.qty').addEventListener('input', recalc);
+    tr.querySelector('.price').addEventListener('input', recalc);
+    recalc();
+  }
+
+  function esc(v){ return (v===undefined||v===null)?'':String(v).replace(/"/g,'&quot;'); }
+
+  function recalc(){
+    let total = 0;
+    tbody.querySelectorAll('tr').forEach(tr=>{
+      const name = tr.querySelector('td:nth-child(1) input').value.trim();
+      const qty = parseInt(tr.querySelector('.qty').value||'1',10);
+      const price = parseFloat(tr.querySelector('.price').value||'0');
+      const amount = (Math.max(1,qty)) * (Math.max(0,price));
+      tr.querySelector('.amount').textContent = amount.toFixed(2);
+      total += amount;
+    });
+    totalEl.textContent = total.toFixed(2);
+  }
+
+  document.getElementById('addRowBtn').addEventListener('click', ()=> addRow());
+  document.getElementById('clearAllBtn').addEventListener('click', ()=> { tbody.innerHTML=''; recalc(); });
+
+  // starter row
+  addRow({name:'Consultation Fee', qty:1, unit_price:500});
+
+  form.addEventListener('submit', ()=>{
+    const items = [];
+    tbody.querySelectorAll('tr').forEach(tr=>{
+      const name = tr.querySelector('td:nth-child(1) input').value.trim();
+      const qty = parseInt(tr.querySelector('.qty').value||'1',10);
+      const price = parseFloat(tr.querySelector('.price').value||'0');
+      if (name) items.push({name, qty: Math.max(1,qty), unit_price: Math.max(0,price)});
+    });
+    itemsJsonEl.value = JSON.stringify(items);
+  });
+})();
+</script>
+{% endblock %}

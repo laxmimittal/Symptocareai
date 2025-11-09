@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Prescribe for {{ patient.user.name or patient.user.email }}</h3>
+<p><strong>Medical history:</strong> {{ patient.medical_history }}</p>
+
+<form method="post">
+  <div class="form-group">
+    <label>Notes</label>
+    <textarea class="form-control" name="notes"></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>Pick medicines and quantities (add multiple)</label>
+    <div id="med-list"></div>
+    <div class="form-row">
+      <div class="col"><select id="med-select" class="form-control">
+        {% for m in meds %}<option value="{{ m.id }}" data-name="{{ m.name }}" data-qty="{{ m.quantity }}">{{ m.name }} ({{ m.quantity }} available)</option>{% endfor %}
+      </select></div>
+      <div class="col"><input id="med-qty" class="form-control" placeholder="qty" type="number"></div>
+      <div class="col"><button id="add-med" class="btn btn-secondary">Add</button></div>
+    </div>
+    <input type="hidden" name="meds_json" id="meds_json">
+  </div>
+
+  <button class="btn btn-success">Save Prescription</button>
+</form>
+
+<script>
+let meds = [];
+document.getElementById("add-med").addEventListener("click", function(e){
+  e.preventDefault();
+  const sel = document.getElementById("med-select");
+  const mid = sel.value;
+  const name = sel.options[sel.selectedIndex].getAttribute("data-name");
+  const qty = parseInt(document.getElementById("med-qty").value || "0");
+  if(qty<=0){ alert("Enter qty"); return; }
+  meds.push({med_id: mid, qty: qty});
+  document.getElementById("med-list").innerHTML = meds.map(x=> `<div>${x.med_id} - ${x.qty}</div>`).join("");
+  document.getElementById("meds_json").value = JSON.stringify(meds);
+});
+</script>
+{% endblock %}

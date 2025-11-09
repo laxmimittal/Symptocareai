@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Edit Ward</h3>
+<form method="post">
+  <div class="mb-2"><label>Name</label><input class="form-control" name="name" value="{{ ward.name }}"></div>
+  <div class="mb-2"><label>Type</label><input class="form-control" name="ward_type" value="{{ ward.ward_type }}"></div>
+  <div class="mb-2"><label>Total Beds</label><input type="number" class="form-control" name="total_beds" value="{{ ward.total_beds }}"></div>
+  <button class="btn btn-primary">Save</button>
+</form>
+{% endblock %}

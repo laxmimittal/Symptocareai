@@ -1,0 +1,140 @@
+2025-10-16 18:34:21,514 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:34:22,189 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:37:05,968 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:37:11,114 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:37:11,685 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:37:15,530 WARNING: Patient list query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'p.dob' in 'field list'")
+[SQL: SELECT p.id, u.name AS patient_username, p.dob, p.gender FROM patients p JOIN users u ON p.user_id = u.id]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:77]
+2025-10-16 18:37:15,547 WARNING: Doctor appointments query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'a.scheduled_at' in 'field list'")
+[SQL: SELECT a.id, a.scheduled_at, a.status, p.id AS patient_id, u.name AS patient_name, d.specialization FROM appointments a JOIN patients p ON a.patient_id = p.id JOIN users u ON p.user_id = u.id JOIN doctors d ON a.doctor_id = d.id WHERE a.doctor_id = %(doc)s ORDER BY a.scheduled_at DESC]
+[parameters: {'doc': 2}]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:101]
+2025-10-16 18:37:30,571 WARNING: Patient list query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'p.dob' in 'field list'")
+[SQL: SELECT p.id, u.name AS patient_username, p.dob, p.gender FROM patients p JOIN users u ON p.user_id = u.id]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:77]
+2025-10-16 18:37:30,577 WARNING: Doctor appointments query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'a.scheduled_at' in 'field list'")
+[SQL: SELECT a.id, a.scheduled_at, a.status, p.id AS patient_id, u.name AS patient_name, d.specialization FROM appointments a JOIN patients p ON a.patient_id = p.id JOIN users u ON p.user_id = u.id JOIN doctors d ON a.doctor_id = d.id WHERE a.doctor_id = %(doc)s ORDER BY a.scheduled_at DESC]
+[parameters: {'doc': 2}]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:101]
+2025-10-16 18:37:48,510 ERROR: Failed to create invoice [in C:\Users\user\Desktop\symptocare\app\hospital.py:286]
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\cursors.py", line 153, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\cursors.py", line 322, in _query
+    conn.query(q)
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 575, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 826, in _read_query_result
+    result.read()
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 1203, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 782, in _read_packet
+    packet.raise_for_error()
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\err.py", line 150, in raise_mysql_exception
+    raise errorclass(errno, errval)
+pymysql.err.OperationalError: (1054, "Unknown column 'doctor_id' in 'field list'")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\symptocare\app\hospital.py", line 280, in dashboard_create_invoice
+    db.session.execute(text("INSERT INTO invoices (doctor_id, patient_id, amount, status) VALUES (:d,:p,:a,:s)"),
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\orm\scoping.py", line 779, in execute
+    return self._proxied.execute(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2365, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2260, in _execute_internal
+    result = conn.execute(
+             ^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1419, in execute
+    return meth(
+           ^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1641, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1846, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1986, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 2355, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1967, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\sqlalchemy\engine\default.py", line 951, in do_execute
+    cursor.execute(statement, parameters)
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\cursors.py", line 153, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\cursors.py", line 322, in _query
+    conn.query(q)
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 575, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 826, in _read_query_result
+    result.read()
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 1203, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\connections.py", line 782, in _read_packet
+    packet.raise_for_error()
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "C:\Users\user\Desktop\symptocare\venv\Lib\site-packages\pymysql\err.py", line 150, in raise_mysql_exception
+    raise errorclass(errno, errval)
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (1054, "Unknown column 'doctor_id' in 'field list'")
+[SQL: INSERT INTO invoices (doctor_id, patient_id, amount, status) VALUES (%(d)s,%(p)s,%(a)s,%(s)s)]
+[parameters: {'d': 2, 'p': 101, 'a': 100.0, 's': 'paid'}]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+2025-10-16 18:37:48,551 WARNING: Patient list query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'p.dob' in 'field list'")
+[SQL: SELECT p.id, u.name AS patient_username, p.dob, p.gender FROM patients p JOIN users u ON p.user_id = u.id]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:77]
+2025-10-16 18:37:48,558 WARNING: Doctor appointments query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'a.scheduled_at' in 'field list'")
+[SQL: SELECT a.id, a.scheduled_at, a.status, p.id AS patient_id, u.name AS patient_name, d.specialization FROM appointments a JOIN patients p ON a.patient_id = p.id JOIN users u ON p.user_id = u.id JOIN doctors d ON a.doctor_id = d.id WHERE a.doctor_id = %(doc)s ORDER BY a.scheduled_at DESC]
+[parameters: {'doc': 2}]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:101]
+2025-10-16 18:37:55,660 WARNING: Patient list query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'p.dob' in 'field list'")
+[SQL: SELECT p.id, u.name AS patient_username, p.dob, p.gender FROM patients p JOIN users u ON p.user_id = u.id]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:77]
+2025-10-16 18:37:55,664 WARNING: Doctor appointments query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'a.scheduled_at' in 'field list'")
+[SQL: SELECT a.id, a.scheduled_at, a.status, p.id AS patient_id, u.name AS patient_name, d.specialization FROM appointments a JOIN patients p ON a.patient_id = p.id JOIN users u ON p.user_id = u.id JOIN doctors d ON a.doctor_id = d.id WHERE a.doctor_id = %(doc)s ORDER BY a.scheduled_at DESC]
+[parameters: {'doc': 2}]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:101]
+2025-10-16 18:38:11,935 WARNING: Patient list query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'p.dob' in 'field list'")
+[SQL: SELECT p.id, u.name AS patient_username, p.dob, p.gender FROM patients p JOIN users u ON p.user_id = u.id]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:77]
+2025-10-16 18:38:11,940 WARNING: Doctor appointments query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'a.scheduled_at' in 'field list'")
+[SQL: SELECT a.id, a.scheduled_at, a.status, p.id AS patient_id, u.name AS patient_name, d.specialization FROM appointments a JOIN patients p ON a.patient_id = p.id JOIN users u ON p.user_id = u.id JOIN doctors d ON a.doctor_id = d.id WHERE a.doctor_id = %(doc)s ORDER BY a.scheduled_at DESC]
+[parameters: {'doc': 2}]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:101]
+2025-10-16 18:38:26,891 WARNING: Patient list query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'p.dob' in 'field list'")
+[SQL: SELECT p.id, u.name AS patient_username, p.dob, p.gender FROM patients p JOIN users u ON p.user_id = u.id]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:77]
+2025-10-16 18:38:26,891 WARNING: Doctor appointments query failed: (pymysql.err.OperationalError) (1054, "Unknown column 'a.scheduled_at' in 'field list'")
+[SQL: SELECT a.id, a.scheduled_at, a.status, p.id AS patient_id, u.name AS patient_name, d.specialization FROM appointments a JOIN patients p ON a.patient_id = p.id JOIN users u ON p.user_id = u.id JOIN doctors d ON a.doctor_id = d.id WHERE a.doctor_id = %(doc)s ORDER BY a.scheduled_at DESC]
+[parameters: {'doc': 2}]
+(Background on this error at: https://sqlalche.me/e/20/e3q8) [in C:\Users\user\Desktop\symptocare\app\hospital.py:101]
+2025-10-16 18:48:19,587 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:50:12,023 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:50:12,621 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:56:03,504 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:57:13,972 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 18:57:14,622 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-16 19:09:45,553 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-17 14:02:48,759 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]
+2025-10-17 14:02:49,874 INFO: SymptoCare startup [in C:\Users\user\Desktop\symptocare\app\__init__.py:36]

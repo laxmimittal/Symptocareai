@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Doctor Profile · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  /* Soft bluish/pinkish background to match the dashboard */
+  body {
+    background: radial-gradient(1200px 800px at 0% 0%, #eaf3ff 0%, #e8ecff 45%, #f6e9ff 100%) !important;
+  }
+  .card-soft{
+    border:0;
+    border-radius:20px;
+    background:#fff;
+    box-shadow:0 18px 40px rgba(33,80,160,.12);
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:.5rem;
+    background:#f5f7ff; border:1px solid #e3eaff; color:#2a54b7;
+    padding:.35rem .7rem; border-radius:999px; font-weight:600; font-size:.92rem;
+  }
+  .btn-pill{ border-radius:999px; padding:.55rem 1rem; font-weight:600; }
+  .btn-ghost{
+    background:#f5f7ff; border:1px solid #dee5ff; color:#2a54b7;
+  }
+  .btn-ghost:hover{ background:#ecf1ff; border-color:#d2dcff; color:#244aa4; }
+  .avatar-circle{
+    width:64px; height:64px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#eaf1ff; color:#1f5ed8; font-weight:700; font-size:1.25rem;
+  }
+  .form-hint{ font-size:.84rem; color:#6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container px-2 px-lg-3 py-3" style="max-width: 1000px;">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Doctor Profile</h4>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-pill" href="{{ url_for('hospital.doctor_dashboard') }}">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  {% if not doctor %}
+    <div class="alert alert-warning">Doctor not found.</div>
+  {% else %}
+
+  <!-- Header Card -->
+  <div class="card-soft p-3 p-lg-4 mb-3">
+    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+      <div class="avatar-circle">
+        {{ (doctor.user.username[0] if doctor.user and doctor.user.username else 'D')|upper }}
+      </div>
+      <div class="flex-grow-1">
+        <div class="d-flex flex-column flex-md-row align-items-md-center gap-2">
+          <h5 class="mb-0">{{ doctor.user.username if doctor.user else '' }}</h5>
+          {% if doctor.user and doctor.user.email %}
+            <span class="text-muted small">· {{ doctor.user.email }}</span>
+          {% endif %}
+        </div>
+        <div class="mt-2 d-flex flex-wrap gap-2">
+          <span class="chip"><i class="bi bi-mortarboard me-1"></i>{{ doctor.specialization or "Specialization not set" }}</span>
+          <span class="chip"><i class="bi bi-briefcase me-1"></i>{{ doctor.years_experience or 0 }} yrs</span>
+          <span class="chip"><i class="bi bi-star-fill me-1"></i>{{ doctor.rating_avg or 0 }} ({{ doctor.rating_count or 0 }})</span>
+        </div>
+      </div>
+      <div class="ms-md-auto">
+        <a href="{{ url_for('hospital.doctor_appointments') }}" class="btn btn-ghost btn-pill">
+          <i class="bi bi-calendar2-week me-1"></i> Appointments
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read-only summary (compact) -->
+  <div class="card-soft p-3 p-lg-4 mb-3">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="text-muted small">Specialization</div>
+        <div class="fw-semibold">{{ doctor.specialization or "—" }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-muted small">Experience (years)</div>
+        <div class="fw-semibold">{{ doctor.years_experience or 0 }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-muted small">Rating</div>
+        <div class="fw-semibold">{{ doctor.rating_avg or 0 }} ({{ doctor.rating_count or 0 }})</div>
+      </div>
+    </div>
+  </div>
+
+  {% if current_user.role == 'admin' or (current_user.role == 'doctor' and (doctor.user_id|int) == (current_user.get_id()|int)) %}
+    <!-- Edit form -->
+    <div class="card-soft p-3 p-lg-4">
+      <h6 class="mb-3">Edit Profile</h6>
+      <form method="post" action="{{ url_for('hospital.doctor_profile', doctor_id=doctor.id) }}" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Specialization</label>
+          <input name="specialization" class="form-control" value="{{ doctor.specialization or '' }}" placeholder="e.g., Cardiology">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Years of Experience</label>
+          <input name="years_experience" type="number" min="0" step="1" class="form-control"
+                 value="{{ doctor.years_experience or 0 }}">
+          <div class="form-hint">Enter a whole number (0 or more).</div>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+          <button class="btn btn-primary btn-pill" type="submit">
+            <i class="bi bi-save2 me-1"></i> Save Changes
+          </button>
+          <a class="btn btn-outline-secondary btn-pill" href="{{ url_for('hospital.doctor_dashboard') }}">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

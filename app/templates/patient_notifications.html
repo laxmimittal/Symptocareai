@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h3 class="mb-3">Notifications</h3>
+  <div class="list-group shadow-sm">
+    {% for n in notifications %}
+    <div class="list-group-item d-flex justify-content-between align-items-center {% if not n.is_read %}bg-light{% endif %}">
+      <div>
+        <div>{{ n.message }}</div>
+        <div class="small text-muted">{{ n.created_at.strftime('%d %b %Y %H:%M') }}</div>
+      </div>
+      <div>
+        {% if n.link %}
+          <a class="btn btn-sm btn-outline-primary me-2" href="{{ n.link }}">Open</a>
+        {% endif %}
+        {% if not n.is_read %}
+        <form method="post" action="{{ url_for('hospital.patient_notifications_read', n_id=n.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-outline-secondary">Mark read</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="list-group-item">You're all caught up!</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

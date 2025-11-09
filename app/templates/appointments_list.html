@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h4 class="mb-0">My Appointments</h4>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      {% if appointments and appointments|length > 0 %}
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th style="width: 80px;">ID</th>
+              <th style="width: 220px;">Scheduled</th>
+              <th>Patient</th>
+              <th>Reason</th>
+              <th style="width: 130px;">Status</th>
+              <th style="width: 140px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in appointments %}
+            <tr>
+              <td>#{{ a.id }}</td>
+              <td>{{ a.scheduled_at.strftime('%Y-%m-%d %H:%M') if a.scheduled_at else '—' }}</td>
+              <td>{{ a.patient.user.username if a.patient and a.patient.user else '—' }}</td>
+              <td>{{ a.reason or '—' }}</td>
+              <td class="text-capitalize">{{ a.status or '—' }}</td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('hospital.doctor_appointment_detail', appt_id=a.id) }}">
+                  View
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="p-3 text-muted">No appointments found.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

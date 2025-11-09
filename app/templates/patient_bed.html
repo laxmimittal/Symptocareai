@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My Bed{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width:720px">
+  <div class="card shadow-sm">
+    <div class="card-header">My Assigned Bed</div>
+    <div class="card-body">
+      {% if assigned_bed %}
+        <div>
+          <span class="badge text-bg-success">Assigned</span>
+          <strong class="ms-2">{{ assigned_bed.ward_name }}</strong>
+          <span class="text-muted ms-1">({{ assigned_bed.ward_type }})</span>
+          <div class="mt-2">Bed: <strong>{{ assigned_bed.bed_no }}</strong></div>
+        </div>
+      {% else %}
+        <span class="text-muted">No bed currently assigned.</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Appointment Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Appointment #{{ appt.id if appt else "-" }}</h3>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('hospital.doctor_appointments') }}" class="btn btn-outline-secondary">
+        Back to list
+      </a>
+      {% if appt and appt.status == 'pending' %}
+        <form method="post" action="{{ url_for('hospital.doctor_set_appointment_status', appt_id=appt.id, action='approve') }}" class="d-inline">
+          <button class="btn btn-success">Approve</button>
+        </form>
+        <form method="post" action="{{ url_for('hospital.doctor_set_appointment_status', appt_id=appt.id, action='reject') }}" class="d-inline">
+          <button class="btn btn-outline-danger">Reject</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card shadow-sm rounded-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <div class="small text-muted">Patient</div>
+          <div class="fw-semibold">
+            {{ patient.user.username if patient and patient.user else "Patient" }}
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="small text-muted">Scheduled</div>
+          <div class="fw-semibold">
+            {{ appt.scheduled_at.strftime("%Y-%m-%d %H:%M:%S") if appt and appt.scheduled_at else "-" }}
+          </div>
+        </div>
+        <div class="col-12 col-md-3">
+          <div class="small text-muted">Status</div>
+          <span class="badge bg-light text-dark text-capitalize">
+            {{ appt.status if appt and appt.status else "-" }}
+          </span>
+        </div>
+
+        <div class="col-12">
+          <div class="small text-muted">Reason (shared by patient)</div>
+          <div class="border rounded p-2 bg-light">
+            {{ appt.reason or "—" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 d-flex gap-2">
+        {# ✅ Use the existing endpoint name. endpoint_url() returns '#' if missing, so it's safe. #}
+        {% if patient %}
+          <a class="btn btn-outline-secondary"
+             href="{{ endpoint_url('hospital.doctor_patient_profile', patient_id=patient.id) }}">
+            View Patient Profile
+          </a>
+        {% endif %}
+
+        {# Optional: printable view if you have it #}
+        {% if patient %}
+          <a class="btn btn-outline-primary"
+             href="{{ endpoint_url('hospital.patient_profile_print', patient_id=patient.id) }}">
+            Print Profile
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

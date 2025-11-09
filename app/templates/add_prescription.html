@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Add Prescription{% endblock %}
+{% block content %}
+<style>
+  body { background: linear-gradient(135deg, #2d6aff 0%, #ff7bb0 100%); background-attachment: fixed; }
+  .rx-card { background:#fff; border:1px solid #e7ebf3; border-radius:16px; box-shadow:0 8px 24px rgba(18,28,45,.18); }
+</style>
+
+<div class="container mt-4" style="max-width: 900px">
+  <div class="rx-card p-3">
+    <h4 class="mb-3">Add Prescription for {{ patient.user.username if patient and patient.user else 'patient' }}</h4>
+
+    <form method="post" class="d-grid gap-3">
+      <div>
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="4"></textarea>
+      </div>
+
+      <div>
+        <label class="form-label">Meds JSON (example: [{"name":"Paracetamol","qty":2}])</label>
+        <textarea name="meds_json" class="form-control" rows="3">[{"name":"Paracetamol","qty":2}]</textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save Prescription</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('hospital.doctor_dashboard') }}">Back</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

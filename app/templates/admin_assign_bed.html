@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Assign Bed{% endblock %}
+{% block content %}
+<div class="container mt-4" style="max-width: 840px">
+  <h3 class="mb-3">Assign Bed (Request #{{ req.id }})</h3>
+  <form method="post" class="card p-3 shadow-sm">
+    <div class="mb-3">
+      <label class="form-label">Select Available Bed</label>
+      <select class="form-select" name="bed_id" required>
+        {% for b in beds %}
+          <option value="{{ b.id }}">Ward #{{ b.ward_id }} — Bed {{ b.bed_no }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-text">Only beds with status <strong>available</strong> are listed.</div>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">Assign</button>
+      <!-- FIXED back link -->
+      <a class="btn btn-outline-secondary" href="/bed/requests">Back</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

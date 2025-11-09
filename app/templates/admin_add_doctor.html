@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Add Doctor</h3>
+<form method="post">
+  <div class="mb-2">
+    <label>User</label>
+    <select name="user_id" class="form-select">
+      {% for u in users %}
+        <option value="{{ u.id }}">{{ u.username if u.username is defined else u.email }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-2"><label>Specialization</label><input class="form-control" name="specialization"></div>
+  <div class="mb-2"><label>Years Experience</label><input class="form-control" name="years_experience" type="number"></div>
+  <button class="btn btn-primary">Add</button>
+</form>
+{% endblock %}

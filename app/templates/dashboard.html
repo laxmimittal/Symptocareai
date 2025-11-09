@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mt-4">
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h6 class="mb-1">Patients</h6><h3>{{ stats.patients }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h6 class="mb-1">Doctors</h6><h3>{{ stats.doctors }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h6 class="mb-1">Beds</h6><h3>{{ stats.beds }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center p-3">
+        <h6 class="mb-1">Users</h6><h3>{{ stats.users }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs" id="dashTabs" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#appointments">Appointments</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#prescriptions">Prescriptions</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#billing">Billing</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#bedsmeds">Beds & Medicines</a></li>
+  </ul>
+
+  <div class="tab-content p-3 border border-top-0">
+    <div id="appointments" class="tab-pane fade show active">
+      <p>Quick view / summary — <a href="{{ url_for('hospital.appointments_page') }}">Open full Appointments page</a></p>
+    </div>
+
+    <div id="prescriptions" class="tab-pane fade">
+      <p>Prescriptions summary.</p>
+    </div>
+
+    <div id="billing" class="tab-pane fade">
+      <p>Billing summary.</p>
+    </div>
+
+    <div id="bedsmeds" class="tab-pane fade">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Wards / Beds</h5>
+          <p><a class="btn btn-sm btn-outline-primary" href="{{ url_for('hospital.beds_page') }}">Open Bed Allocation Grid</a></p>
+          <table class="table">
+            <thead><tr><th>Ward</th><th>Type</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for w in wards %}
+                <tr><td>{{ w.name }}</td><td>{{ w.ward_type }}</td><td>{{ w.total_beds }}</td></tr>
+              {% else %}
+                <tr><td colspan="3">No wards found</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-md-6">
+          <h5>Medicines</h5>
+          <p><a class="btn btn-sm btn-outline-primary" href="{{ url_for('hospital.medicines_page') }}">Manage Medicines</a></p>
+          <table class="table">
+            <thead><tr><th>Name</th><th>Qty</th><th>Min</th></tr></thead>
+            <tbody>
+              {% for m in medicines %}
+                <tr class="{% if m.quantity < m.min_threshold %}table-warning{% endif %}">
+                  <td>{{ m.name }}</td><td>{{ m.quantity }}</td><td>{{ m.min_threshold }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="3">No medicines found</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

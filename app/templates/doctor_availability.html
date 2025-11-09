@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Doctor Availability · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  body{ background: radial-gradient(1200px 600px at 10% 0%, #eaf3ff 0%, #dfe8ff 35%, #e6e6ff 60%, #eaf6ff 100%) !important; }
+  .card-soft{ border:0; border-radius:20px; background:#fff; box-shadow:0 20px 40px rgba(33,80,160,.12);}
+  .icon-badge{ width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#eaf1ff;color:#1f5ed8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <div class="icon-badge"><i class="bi bi-calendar2-week"></i></div>
+      <h4 class="mb-0">Doctor Availability</h4>
+    </div>
+    {% if current_user.role == 'admin' %}
+    <form method="get" class="d-flex gap-2">
+      <input type="number" class="form-control" name="doctor_id" value="{{ doc.id if doc else '' }}" placeholder="Doctor ID">
+      <button class="btn btn-outline-primary">Load</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if not doc %}
+    <div class="alert alert-light">Select a doctor to manage availability.</div>
+  {% else %}
+  <div class="row g-4">
+    <!-- Weekly Availability -->
+    <div class="col-12 col-lg-6">
+      <div class="card-soft p-3 p-lg-4">
+        <h5 class="mb-3">Weekly Availability</h5>
+        <form class="row g-2" method="post" action="{{ url_for('availability.availability_add') }}">
+          <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+          <div class="col-12 col-md-3">
+            <label class="form-label">Weekday</label>
+            <select class="form-select" name="weekday" required>
+              {% for i, w in [(0,'Mon'),(1,'Tue'),(2,'Wed'),(3,'Thu'),(4,'Fri'),(5,'Sat'),(6,'Sun')] %}
+              <option value="{{ i }}">{{ w }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Start</label>
+            <input type="time" name="start_time" class="form-control" required>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">End</label>
+            <input type="time" name="end_time" class="form-control" required>
+          </div>
+          <div class="col-4">
+            <label class="form-label">Slot (min)</label>
+            <input type="number" name="slot_duration_min" class="form-control" placeholder="15">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Buffer</label>
+            <input type="number" name="buffer_min" class="form-control" placeholder="0">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Capacity</label>
+            <input type="number" name="max_per_slot" class="form-control" placeholder="1">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary">Add</button>
+          </div>
+        </form>
+        <hr>
+        {% if avails %}
+        <div class="list-group list-group-flush">
+          {% for a in avails %}
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][a.weekday] }}</strong> :
+              {{ a.start_time.strftime('%H:%M') }} → {{ a.end_time.strftime('%H:%M') }}
+              <span class="text-muted small">
+                (slot={{ a.slot_duration_min or 'def' }}, buffer={{ a.buffer_min if a.buffer_min is not none else 'def' }}, cap={{ a.max_per_slot or 'def' }})
+              </span>
+            </div>
+            <form method="post" action="{{ url_for('availability.availability_delete', avail_id=a.id) }}">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<div class="text-muted">No availability added yet.</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- Breaks -->
+    <div class="col-12 col-lg-6">
+      <div class="card-soft p-3 p-lg-4">
+        <h5 class="mb-3">Breaks</h5>
+        <form class="row g-2" method="post" action="{{ url_for('availability.break_add') }}">
+          <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+          <div class="col-12 col-md-4">
+            <label class="form-label">Weekday</label>
+            <select class="form-select" name="weekday" required>
+              {% for i, w in [(0,'Mon'),(1,'Tue'),(2,'Wed'),(3,'Thu'),(4,'Fri'),(5,'Sat'),(6,'Sun')] %}
+              <option value="{{ i }}">{{ w }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-4">
+            <label class="form-label">Start</label>
+            <input type="time" name="break_start" class="form-control" required>
+          </div>
+          <div class="col-4">
+            <label class="form-label">End</label>
+            <input type="time" name="break_end" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary">Add</button>
+          </div>
+        </form>
+        <hr>
+        {% if breaks %}
+        <div class="list-group list-group-flush">
+          {% for b in breaks %}
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][b.weekday] }}</strong> :
+              {{ b.break_start.strftime('%H:%M') }} → {{ b.break_end.strftime('%H:%M') }}
+            </div>
+            <form method="post" action="{{ url_for('availability.break_delete', break_id=b.id) }}">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<div class="text-muted">No breaks added.</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- Exceptions -->
+    <div class="col-12">
+      <div class="card-soft p-3 p-lg-4">
+        <h5 class="mb-3">Exceptions (Holidays or Custom Hours)</h5>
+        <form class="row g-2" method="post" action="{{ url_for('availability.exception_add') }}">
+          <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+          <div class="col-12 col-md-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control" required>
+          </div>
+          <div class="col-12 col-md-2">
+            <label class="form-label">Closed?</label>
+            <div class="form-check mt-2">
+              <input class="form-check-input" type="checkbox" name="is_closed" id="ex_closed">
+              <label for="ex_closed" class="form-check-label">Mark Closed</label>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label">Custom Start</label>
+            <input type="time" name="custom_start" class="form-control">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label">Custom End</label>
+            <input type="time" name="custom_end" class="form-control">
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label">Notes</label>
+            <input type="text" name="notes" class="form-control" placeholder="Optional">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary">Add Exception</button>
+          </div>
+        </form>
+        <hr>
+        {% if exceptions %}
+        <div class="list-group list-group-flush">
+          {% for e in exceptions %}
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ e.date.strftime('%Y-%m-%d') }}</strong> :
+              {% if e.is_closed %}<span class="badge bg-danger">Closed</span>
+              {% elif e.custom_start and e.custom_end %}
+                {{ e.custom_start.strftime('%H:%M') }} → {{ e.custom_end.strftime('%H:%M') }}
+              {% else %} — {% endif %}
+              {% if e.notes %}<span class="text-muted small">({{ e.notes }})</span>{% endif %}
+            </div>
+            <form method="post" action="{{ url_for('availability.exception_delete', ex_id=e.id) }}">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<div class="text-muted">No exceptions configured.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

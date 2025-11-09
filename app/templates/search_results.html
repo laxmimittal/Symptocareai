@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Search - {{ type }}</h3>
+<p>Query: {{ query }}</p>
+<ul>
+  {% if type == 'doctors' %}
+    {% for d in results %}
+      <li>Dr {{ d.user.name or d.user.email }} — {{ d.specialization }} ({{ d.years_experience }} yrs)</li>
+    {% endfor %}
+  {% elif type == 'patients' %}
+    {% for p in results %}
+      <li>{{ p.user.name or p.user.email }}</li>
+    {% endfor %}
+  {% elif type == 'medicines' %}
+    {% for m in results %}
+      <li>{{ m.name }} — {{ m.quantity }}</li>
+    {% endfor %}
+  {% endif %}
+</ul>
+{% endblock %}

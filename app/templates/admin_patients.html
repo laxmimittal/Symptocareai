@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Patients · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<style>
+  .card-soft{border:0;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(33,80,160,.06);}
+  .search-row { gap: .5rem; align-items:center; }
+  .table-actions .btn { margin-left:.35rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Patients</h4>
+  </div>
+
+  <div class="card-soft p-3 mb-3">
+    <form class="row g-2 align-items-center" method="get" action="{{ url_for('hospital.admin_patients') }}">
+      <div class="col-auto" style="flex:1 1 auto;">
+        <input name="q" class="form-control" placeholder="Search by name, email or phone" value="{{ q or '' }}">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary">Search</button>
+      </div>
+      <div class="col-auto">
+        <a class="btn btn-outline-secondary" href="{{ url_for('hospital.admin_patients') }}">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-soft p-3">
+    {% if rows and rows|length %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width:90px">ID</th>
+              <th>Patient</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Created</th>
+              <th style="width:220px">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in rows %}
+            <tr>
+              <td>#{{ p.id }}</td>
+              <td>
+                {% if p.user and (p.user.username or p.user.email) %}
+                  {{ p.user.username or p.user.email }}
+                {% else %}
+                  Patient {{ p.id }}
+                {% endif %}
+              </td>
+              <td>{{ p.user.email if (p.user and p.user.email) else '—' }}</td>
+              <td>{{ p.phone or '—' }}</td>
+              <td>
+                {%- if p.created_at -%}
+                  {{ p.created_at.strftime('%Y-%m-%d %H:%M') }}
+                {%- else -%}
+                  —
+                {%- endif -%}
+              </td>
+              <td class="table-actions">
+                <a href="{{ url_for('hospital.admin_patient_detail', pid=p.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                <!-- leave space for potential edit/delete actions later -->
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="alert alert-light mb-0">No patients found.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

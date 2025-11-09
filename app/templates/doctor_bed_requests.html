@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Bed Requests · Doctor · SymptoCare{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Request a Bed</h3>
+<form class="card p-3 mb-4" method="post" action="{{ url_for('hospital.doctor_bed_requests') }}">
+  <div class="row g-2">
+    <div class="col-12 col-md-4">
+      <label class="form-label">Patient</label>
+      <select class="form-select" name="patient_id" required>
+        <option value="">Select patient</option>
+        {% for p in patients %}
+          <option value="{{ p.id }}">{{ p.user.username or p.user.email }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label">Category</label>
+      <select class="form-select" name="category_id" required>
+        <option value="">Select category</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md">
+      <label class="form-label">Reason</label>
+      <input class="form-control" name="reason" placeholder="Short reason">
+    </div>
+    <div class="col-12 col-md-auto d-flex align-items-end">
+      <button class="btn btn-primary">Submit</button>
+    </div>
+  </div>
+</form>
+
+<h4 class="mb-2">My Requests</h4>
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>ID</th><th>Patient</th><th>Category</th><th>Status</th><th>Requested</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.patient.user.username if r.patient and r.patient.user else '—' }}</td>
+            <td>{{ r.category.name if r.category else '—' }}</td>
+            <td><span class="badge text-bg-{{ 'warning' if r.status=='pending' else ('success' if r.status in ['approved','assigned'] else 'secondary') }}">{{ r.status|capitalize }}</span></td>
+            <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') if r.created_at else '—' }}</td>
+            <td>
+              {% if r.status == 'pending' %}
+                <form method="post" action="{{ url_for('hospital.doctor_cancel_bed_request', req_id=r.id) }}">
+                  <button class="btn btn-outline-danger btn-sm">Cancel</button>
+                </form>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

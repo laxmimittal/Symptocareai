@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Allocate Bed for Request #{{ req.id }}</h3>
+<p>Patient: {{ req.patient.user.name or req.patient.user.email }} | Ward type: {{ req.ward_type }}</p>
+
+<form method="post">
+  <div class="form-group">
+    <label>Select available bed</label>
+    <select class="form-control" name="bed_id" required>
+      {% for bed in beds %}
+        <option value="{{ bed.id }}">{{ bed.ward.name }} - {{ bed.bed_no }} ({{ bed.id }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-success">Allocate</button>
+</form>
+{% endblock %}

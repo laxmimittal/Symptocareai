@@ -1,0 +1,75 @@
+{% set role_label = (current_user.role|capitalize if current_user and current_user.role else "User") %}
+{# Optional params you can pass where you include this file:
+   - compact: true/false → renders a tiny round 🤖 launcher when true
+   - collapse_id: string → unique id for the collapse panel on that page
+#}
+{% set _compact = compact if compact is defined else false %}
+{% set _collapse_id = collapse_id if collapse_id is defined else 'assistantCollapse' %}
+
+<div id="assistant-inline-section" class="mt-2">
+
+  {# --- Launcher button --- #}
+  {% if _compact %}
+    {# Small round FAB-style button #}
+    <button
+      type="button"
+      class="btn btn-outline-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+      style="width:44px;height:44px"
+      data-bs-toggle="collapse"
+      data-bs-target="#{{ _collapse_id }}"
+      aria-controls="{{ _collapse_id }}"
+      aria-expanded="false"
+      title="AI Assistant"
+      data-assistant-launcher
+    >🤖</button>
+  {% else %}
+    {# Existing pill-style launcher #}
+    <button
+      type="button"
+      class="btn btn-outline-primary d-inline-flex align-items-center"
+      data-bs-toggle="collapse"
+      data-bs-target="#{{ _collapse_id }}"
+      aria-controls="{{ _collapse_id }}"
+      aria-expanded="false"
+      data-assistant-launcher
+    >
+      <span class="me-2">🤖</span> AI Assistant
+    </button>
+  {% endif %}
+
+  {# --- Collapsible panel --- #}
+  <div class="collapse mt-2" id="{{ _collapse_id }}">
+    <div class="card" data-assistant-panel id="assistant-panel">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="fw-semibold">
+          AI Assistant
+          <small class="text-muted">· Role: {{ role_label }}</small>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#{{ _collapse_id }}">
+          Close
+        </button>
+      </div>
+
+      <div class="card-body">
+        {# Feed #}
+        <div id="assistant-feed" data-assistant-feed style="max-height: 340px; overflow:auto;">
+          <div class="aiw-msg assistant">Hi there 👋 — How can I help you today?</div>
+        </div>
+
+        {# Composer #}
+        <form id="assistant-form" data-assistant-form class="mt-2 d-flex gap-2">
+          <input
+            id="assistant-input"
+            data-assistant-input
+            class="form-control"
+            placeholder="Type your question…"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+
+        <div class="text-muted small mt-2">Tip: try “Help” to see what I can do.</div>
+      </div>
+    </div>
+  </div>
+</div>

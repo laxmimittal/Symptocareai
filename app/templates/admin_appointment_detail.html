@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Appointment #{{ appointment.id }} · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<style>
+  .card-soft{border:0;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(33,80,160,.06);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Appointment #{{ appointment.id }}</h4>
+    <div>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('hospital.admin_appointments') }}">Back to list</a>
+    </div>
+  </div>
+
+  <div class="card-soft p-3 mb-3">
+    <div class="row">
+      <div class="col-md-8">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Scheduled</dt>
+          <dd class="col-sm-8">{{ appointment.scheduled_at.strftime('%Y-%m-%d %H:%M') if appointment.scheduled_at else '—' }}</dd>
+
+          <dt class="col-sm-4">Doctor</dt>
+          <dd class="col-sm-8">
+            {% if doctor and doctor.user and doctor.user.username %}
+              {{ doctor.user.username }} ({{ doctor.specialization or '—' }})
+            {% else %}
+              Doctor #{{ appointment.doctor_id or '—' }}
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-4">Patient</dt>
+          <dd class="col-sm-8">
+            {% if patient and patient.user and patient.user.username %}
+              {{ patient.user.username }} &nbsp; · &nbsp; {{ patient.phone or '' }}
+            {% else %}
+              Patient #{{ appointment.patient_id or '—' }}
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-4">Status</dt>
+          <dd class="col-sm-8 text-capitalize">{{ appointment.status or '—' }}</dd>
+
+          <dt class="col-sm-4">Reason</dt>
+          <dd class="col-sm-8">{{ appointment.reason or '—' }}</dd>
+
+          {% if extras.notes %}
+          <dt class="col-sm-4">Notes</dt>
+          <dd class="col-sm-8">{{ extras.notes }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+
+      <div class="col-md-4 text-md-end">
+        <div class="mb-2">
+          <a class="btn btn-outline-primary" href="{{ url_for('hospital.doctor_set_appointment_status', appt_id=appointment.id, action='approve') }}"
+             onclick="return confirm('Mark appointment as approved?');">Approve</a>
+        </div>
+        <div class="mb-2">
+          <form method="post" action="{{ url_for('hospital.doctor_set_appointment_status', appt_id=appointment.id, action='reject') }}" style="display:inline;">
+            <button class="btn btn-outline-danger" type="submit" onclick="return confirm('Reject this appointment?');">Reject</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related records (prescriptions / bills) if any can be added here -->
+</div>
+{% endblock %}

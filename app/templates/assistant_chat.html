@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<style>
+  .chat-card{border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,.06);}
+  .msg-user{ background:#eef2ff; border-radius:12px; padding:10px 12px; }
+  .msg-assistant{ background:#f8fafc; border:1px solid #e6eaf2; border-radius:12px; padding:10px 12px; white-space:pre-wrap; }
+  .chat-area{ max-height:60vh; overflow:auto; }
+  .role-pill{ font-size:.75rem; color:#6f3cff; }
+  .action-box{ background:#fff; border:1px dashed #d9e0ef; border-radius:12px; padding:12px; margin-top:8px; }
+  .action-title{ font-size:.9rem; font-weight:600; color:#334155; margin-bottom:6px; }
+  .btn-soft{ background:#eef2ff; border:0; color:#334155; }
+  .btn-soft:hover{ background:#e2e8ff; }
+  .mini{ font-size:.85rem; color:#64748b; }
+  .flex-gap{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-10 col-xl-8">
+    <div class="card chat-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">AI Assistant</h5>
+        <span class="text-muted small">Signed in as <strong>{{ current_user.username or current_user.email }}</strong></span>
+      </div>
+      <div class="card-body">
+        <div id="chat" class="chat-area mb-3">
+          <div class="mb-2">
+            <div class="role-pill mb-1">Assistant</div>
+            <div class="msg-assistant">
+              Hi there 👋 — How can I help you today?
+            </div>
+          </div>
+        </div>
+
+        <form id="chat-form" class="d-flex gap-2" onsubmit="return false;">
+          <input class="form-control" id="chat-input" placeholder="Type here… e.g., 'I have chest pain' or 'show cardiologists'" autocomplete="off">
+          <button class="btn btn-primary" id="send-btn" type="button">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+
+  // Utility: add message bubble
+  function addMessage(role, text){
+    const wrap = document.createElement('div');
+    wrap.className = 'mb-2';
+    const pill = document.createElement('div');
+    pill.className = 'role-pill mb-1';
+    pill.textContent = role === 'user' ? 'You' : 'Assistant';
+    const bubble = document.createElement('div');
+    bubble.className = role === 'user' ? 'msg-user' : 'msg-assistant';
+    bubble.textContent = text || '';
+    wrap.appendChild(pill);
+    wrap.appendChild(bubble);
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+    return bubble; // return for attaching action boxes
+  }
+
+  // Utility: post to assistant API
+  async function askAssistant(text){
+    try{
+      const res = await fetch("/assistant/api/message", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+      return data; // { ok, intent, reply, action }
+    }catch(e){
+      return { ok:false, reply:"Sorry, something went wrong. Please try again." };
+    }
+  }
+
+  // Build doctor dropdown + actions
+  function renderDoctorPicker(container, action){
+    // action = { type:"doctor_list", doctors:[{id,name,specialization,years_experience}, ...] }
+    const box = document.createElement('div');
+    box.className = 'action-box';
+
+    const title = document.createElement('div');
+    title.className = 'action-title';
+    title.textContent = "Pick a doctor to continue:";
+    box.appendChild(title);
+
+    const select = document.createElement('select');
+    select.className = 'form-select mb-2';
+    select.id = 'assistant-doctor-select';
+
+    action.doctors.forEach(d => {
+      const opt = document.createElement('option');
+      const yrs = (d.years_experience != null) ? ` • ${d.years_experience} yrs` : '';
+      opt.value = d.id;
+      opt.textContent = `Dr. ${d.name} (ID:${d.id}) — ${d.specialization}${yrs}`;
+      select.appendChild(opt);
+    });
+    box.appendChild(select);
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'flex-gap';
+
+    const bookBtn = document.createElement('button');
+    bookBtn.className = 'btn btn-primary';
+    bookBtn.textContent = 'Book with selected';
+    bookBtn.onclick = async () => {
+      const id = select.value;
+      addMessage('user', `book with doctor ${id}`);
+      const out = await askAssistant(`book with doctor ${id}`);
+      renderAssistantResponse(out);
+    };
+
+    const availBtn = document.createElement('button');
+    availBtn.type = 'button';
+    availBtn.className = 'btn btn-soft';
+    availBtn.textContent = 'Show availability';
+    availBtn.onclick = async () => {
+      const id = select.value;
+      addMessage('user', `show availability ${id}`);
+      const out = await askAssistant(`show availability ${id}`);
+      renderAssistantResponse(out);
+    };
+
+    btnRow.appendChild(bookBtn);
+    btnRow.appendChild(availBtn);
+    box.appendChild(btnRow);
+
+    container.appendChild(box);
+  }
+
+  // Build calendar/date picker
+  function renderCalendar(container, action){
+    // action = { type:"booking_prompt", calendar:true, doctor_id }
+    const box = document.createElement('div');
+    box.className = 'action-box';
+
+    const title = document.createElement('div');
+    title.className = 'action-title';
+    title.textContent = 'Choose a date for the appointment:';
+    box.appendChild(title);
+
+    const row = document.createElement('div');
+    row.className = 'flex-gap';
+
+    const date = document.createElement('input');
+    date.type = 'date';
+    date.className = 'form-control';
+    const today = new Date().toISOString().slice(0,10);
+    date.min = today;
+
+    const confirm = document.createElement('button');
+    confirm.className = 'btn btn-primary';
+    confirm.textContent = 'Confirm';
+    confirm.onclick = async () => {
+      if (!date.value){
+        alert('Please select a date first.');
+        return;
+      }
+      // The backend accepts natural text "book appointment on YYYY-MM-DD"
+      const msg = `book appointment on ${date.value}`;
+      addMessage('user', msg);
+      const out = await askAssistant(msg);
+      renderAssistantResponse(out);
+    };
+
+    row.appendChild(date);
+    row.appendChild(confirm);
+    box.appendChild(row);
+
+    const hint = document.createElement('div');
+    hint.className = 'mini mt-1';
+    hint.textContent = 'You can adjust time later with the doctor if needed.';
+    box.appendChild(hint);
+
+    container.appendChild(box);
+  }
+
+  // Render assistant + any action UI
+  function renderAssistantResponse(api){
+    const bubble = addMessage('assistant', api.reply || '');
+    if (api && api.action && api.action.type){
+      if (api.action.type === 'doctor_list' && Array.isArray(api.action.doctors) && api.action.doctors.length){
+        renderDoctorPicker(bubble.parentElement, api.action);
+      }
+      if (api.action.type === 'booking_prompt' && api.action.calendar){
+        renderCalendar(bubble.parentElement, api.action);
+      }
+      if (api.action.type === 'availability_link' && api.action.url){
+        const box = document.createElement('div');
+        box.className = 'action-box';
+        box.innerHTML = `<div class="action-title">Availability link</div>
+                         <a href="${api.action.url}" class="btn btn-soft" target="_blank">Open availability</a>`;
+        bubble.parentElement.appendChild(box);
+      }
+    }
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  // Initial greet already added; wire send
+  async function send(){
+    const val = input.value.trim();
+    if(!val) return;
+    addMessage('user', val);
+    input.value = '';
+    const out = await askAssistant(val);
+    renderAssistantResponse(out);
+  }
+
+  sendBtn.addEventListener('click', send);
+  input.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); send(); } });
+})();
+</script>
+{% endblock %}

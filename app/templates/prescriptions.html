@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}My Prescriptions{% endblock %}
+
+{% block content %}
+<style>
+  /* Blue→Pink background */
+  body {
+    background: linear-gradient(135deg, #2d6aff 0%, #4aa6ff 45%, #b06cff 75%, #ff7bb0 100%);
+    background-attachment: fixed;
+  }
+
+  /* Cards */
+  .rx-card {
+    position: relative;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid rgba(231,235,243,0.85);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(18, 28, 45, 0.22);
+    backdrop-filter: saturate(140%) blur(6px);
+    overflow: hidden; /* ensure no child “bleeds” outside */
+  }
+  .rx-card .rx-header {
+    border-bottom: 1px solid #eef2f7;
+    background: linear-gradient(180deg, rgba(255,255,255,.65) 0%, rgba(255,255,255,.3) 100%);
+    padding: .95rem 1.2rem;
+  }
+  .rx-card .rx-body {
+    padding: 1.2rem;
+  }
+
+  /* Inputs */
+  .form-label { font-weight: 700; color: #1f2937; }
+  .form-control, .form-select {
+    border-radius: 12px !important;
+    border-color: #d9e1ec;
+    background-color: #fff;
+  }
+  .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 .22rem rgba(46,125,255,.18);
+    border-color: #8fb3ff;
+  }
+
+  /* Make each section full-width INSIDE the card */
+  .rx-section { width: 100%; }
+  .rx-section + .rx-section { margin-top: 1rem; }
+
+  /* Table */
+  #medTable { width: 100%; }
+  #medTable th {
+    font-weight: 800;
+    color: #1f2937;
+    background: #edf3ff;
+    border-bottom: 1px solid #d7e5ff !important;
+  }
+  #medTable td { vertical-align: middle; }
+  #medTable tbody tr:nth-child(even) td { background: #f9fbff; }
+  #medTable tbody tr:hover td { background: #eef5ff; }
+
+  /* Buttons */
+  .btn-outline-primary, .btn-outline-secondary { border-radius: 12px; }
+  .btn-danger.btn-sm { border-radius: 10px; }
+  .rx-actions { gap: .5rem; flex-wrap: wrap; }
+
+  /* Keep columns balanced so nothing collides */
+  @media (min-width: 992px) {
+    .rx-left-col { padding-right: .5rem; }
+    .rx-right-col { padding-left: .5rem; }
+  }
+</style>
+
+<div class="container mt-4">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  <div class="row g-4">
+    <!-- Left: Write Prescription (give it a bit more space) -->
+    <div class="col-lg-8 rx-left-col">
+      <div class="rx-card">
+        <div class="rx-header">
+          <h5 class="mb-0">Write Prescription</h5>
+        </div>
+        <div class="rx-body">
+
+          <form id="rxForm" method="POST" action="{{ url_for('hospital.doctor_prescriptions') }}" class="d-grid gap-3">
+            <!-- hidden payload -->
+            <input type="hidden" name="items_json" id="items_json"/>
+
+            <!-- Patient + Diagnosis -->
+            <div class="rx-section">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Patient</label>
+                  <select name="patient_id" class="form-select" required>
+                    <option value="">Select patient…</option>
+                    {% for p in patients %}
+                      <option value="{{ p.id if p.id is defined else p[0] }}">
+                        {% if p.user is defined and p.user and p.user.username %}
+                          {{ p.user.username }}
+                        {% elif p.name is defined %}
+                          {{ p.name }}
+                        {% else %}
+                          Patient #{{ p.id if p.id is defined else p[0] }}
+                        {% endif %}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Diagnosis (optional)</label>
+                  <input class="form-control" name="diagnosis" placeholder="e.g., Viral fever">
+                </div>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="rx-section">
+              <label class="form-label">Notes / Advice (optional)</label>
+              <textarea class="form-control" name="notes" rows="3" placeholder="General advice, follow-up, tests etc."></textarea>
+            </div>
+
+            <!-- Medicines -->
+            <div class="rx-section">
+              <div class="d-flex justify-content-between align-items-center mb-2 rx-actions">
+                <label class="form-label mb-0">Medicines</label>
+                <div class="d-flex rx-actions">
+                  <button type="button" class="btn btn-sm btn-outline-primary" id="addRowBtn">Add row</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllBtn">Clear all</button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-2" id="medTable">
+                  <thead>
+                    <tr>
+                      <th style="min-width:180px;">Name</th>
+                      <th style="min-width:110px;">Dose</th>
+                      <th style="min-width:110px;">Frequency</th>
+                      <th style="min-width:110px;">Duration</th>
+                      <th style="min-width:90px;">Qty</th>
+                      <th style="min-width:220px;">Instructions</th>
+                      <th class="text-end" style="width: 1%;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- rows added dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="rx-section">
+              <button type="submit" class="btn btn-primary px-4">Save Prescription</button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: My Prescriptions -->
+    <div class="col-lg-4 rx-right-col">
+      <div class="rx-card">
+        <div class="rx-header">
+          <h6 class="mb-0">My Prescriptions</h6>
+        </div>
+        <div class="rx-body">
+          {% if prescriptions and prescriptions|length %}
+            <div class="list-group">
+              {% for r in prescriptions %}
+                <div class="list-group-item border rounded-3 mb-2">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <div class="fw-semibold">
+                        {% if r.patient and r.patient.user and r.patient.user.username %}
+                          {{ r.patient.user.username }}
+                        {% else %}
+                          Patient #{{ r.patient_id }}
+                        {% endif %}
+                      </div>
+                      <div class="text-muted small">
+                        {% if r.created_at %}{{ r.created_at.strftime("%Y-%m-%d %H:%M") }}{% endif %}
+                      </div>
+                    </div>
+                    <div class="text-end">
+                      <span class="badge bg-light text-dark">#{{ r.id }}</span>
+                    </div>
+                  </div>
+                  {% if r.notes %}
+                    <div class="mt-2 text-muted small">{{ r.notes|truncate(120) }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="alert alert-light border mb-0">No prescriptions yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const medTableBody   = document.querySelector('#medTable tbody');
+  const addRowBtn      = document.getElementById('addRowBtn');
+  const clearAllBtn    = document.getElementById('clearAllBtn');
+  const form           = document.getElementById('rxForm');
+  const itemsJSONInput = document.getElementById('items_json');
+
+  function makeInput(placeholder, value, type = 'text', min = null) {
+    const input = document.createElement('input');
+    input.className = 'form-control form-control-sm';
+    input.placeholder = placeholder || '';
+    input.type = type;
+    if (type === 'number' && min !== null) input.min = String(min);
+    if (value !== undefined && value !== null) input.value = String(value);
+    return input;
+  }
+
+  function cell(child){ const td=document.createElement('td'); td.appendChild(child); return td; }
+
+  function newRow(data={}) {
+    const tr = document.createElement('tr');
+    const name = makeInput('Paracetamol 500', data.name);
+    const dose = makeInput('1 tab', data.dose);
+    const freq = makeInput('BD / TID', data.frequency);
+    const dur  = makeInput('5 days', data.duration);
+    const qty  = makeInput('10', data.qty, 'number', 0);
+    const inst = makeInput('After food / Morning', data.instructions);
+
+    tr.appendChild(cell(name));
+    tr.appendChild(cell(dose));
+    tr.appendChild(cell(freq));
+    tr.appendChild(cell(dur));
+    tr.appendChild(cell(qty));
+    tr.appendChild(cell(inst));
+
+    const actions = document.createElement('td');
+    actions.className = 'text-end';
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'btn btn-danger btn-sm';
+    rm.textContent = 'Remove';
+    rm.addEventListener('click', () => tr.remove());
+    actions.appendChild(rm);
+    tr.appendChild(actions);
+
+    medTableBody.appendChild(tr);
+  }
+
+  addRowBtn.addEventListener('click', () => newRow());
+  clearAllBtn.addEventListener('click', () => medTableBody.innerHTML = '');
+
+  form.addEventListener('submit', () => {
+    const items = [];
+    medTableBody.querySelectorAll('tr').forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      const name = tds[0].querySelector('input').value.trim();
+      const dose = tds[1].querySelector('input').value.trim();
+      const frequency = tds[2].querySelector('input').value.trim();
+      const duration = tds[3].querySelector('input').value.trim();
+      const qtyRaw = tds[4].querySelector('input').value.trim();
+      const qty = qtyRaw ? parseInt(qtyRaw, 10) : 0;
+      const instructions = tds[5].querySelector('input').value.trim();
+      if (name) items.push({ name, dose, frequency, duration, qty, instructions });
+    });
+    itemsJSONInput.value = JSON.stringify(items);
+  });
+
+  /* initial empty row */
+  if (medTableBody.children.length === 0) newRow();
+})();
+</script>
+{% endblock %}

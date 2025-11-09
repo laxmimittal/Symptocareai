@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Audit Logs</h3>
+<table class="table table-striped">
+  <thead><tr><th>ID</th><th>User</th><th>Action</th><th>Details</th><th>Timestamp</th></tr></thead>
+  <tbody>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.id }}</td>
+        <td>{{ log.actor.email if log.actor else 'System' }}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.details }}</td>
+        <td>{{ log.created_at }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

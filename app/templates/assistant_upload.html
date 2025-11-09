@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Upload Knowledge · AI Assistant{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:900px">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat,msg in messages %}
+        <div class="alert alert-{{ 'danger' if cat=='error' else cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Upload SOP / Knowledge</h3>
+    <a href="{{ url_for('assistant.chat_home') }}" class="btn btn-outline-secondary">Back to Assistant</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card p-3">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Title</label>
+        <input class="form-control" name="title" placeholder="e.g., Discharge SOP">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Version</label>
+        <input class="form-control" name="version" placeholder="e.g., 3">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Effective Date</label>
+        <input type="date" class="form-control" name="effective_date">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Role Scope</label>
+        <select class="form-select" name="role_scope">
+          <option value="all">All</option>
+          <option value="patient">Patient</option>
+          <option value="doctor">Doctor</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Confidentiality</label>
+        <select class="form-select" name="confidentiality">
+          <option value="public">Public</option>
+          <option value="internal">Internal</option>
+          <option value="restricted">Restricted</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Tags (comma separated)</label>
+        <input class="form-control" name="tags" placeholder="triage, discharge">
+      </div>
+      <div class="col-md-12">
+        <label class="form-label">File (PDF / DOCX / TXT / MD)</label>
+        <input type="file" class="form-control" name="file" required>
+      </div>
+    </div>
+    <div class="text-end mt-3">
+      <button class="btn btn-primary">Upload & Index</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

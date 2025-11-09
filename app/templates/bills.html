@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mt-3">Bills</h2>
+
+{% if current_user.role == 'admin' %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5>Create Bill</h5>
+      <form method="post" action="{{ url_for('hospital.create_bill') }}">
+        <div class="row g-2">
+          <div class="col-md-3">
+            <input class="form-control" name="patient_id" placeholder="Patient ID" required>
+          </div>
+          <div class="col-md-3">
+            <input class="form-control" name="amount" placeholder="Amount" required>
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" name="details" placeholder="Details">
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-success w-100">Create</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<table class="table table-striped">
+  <thead>
+    <tr><th>ID</th><th>Patient</th><th>Amount</th><th>Status</th><th>Created</th></tr>
+  </thead>
+  <tbody>
+    {% for b in bills %}
+      <tr>
+        <td>{{ b.id }}</td>
+        <td>{{ b.patient.user.username if b.patient and b.patient.user else b.patient_id }}</td>
+        <td>{{ b.amount }}</td>
+        <td>{{ b.status }}</td>
+        <td>{{ b.created_at }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5">No bills found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Doctor · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<style>
+  .card-soft{border:0;border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(33,80,160,.06);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Doctor profile</h4>
+    <div>
+      <a class="btn btn-outline-secondary" href="{{ url_for('hospital.admin_doctors') }}">Back to list</a>
+    </div>
+  </div>
+
+  <div class="card-soft p-3 mb-3">
+    <div class="row">
+      <div class="col-md-8">
+        <h5 class="mb-1">
+          {{ doctor['username'] or ("Doctor " ~ doctor['id']) }}
+        </h5>
+        <div class="meta">Email: {{ doctor['email'] or '—' }}</div>
+        <div class="meta">Specialization: {{ doctor['specialization'] or '—' }}</div>
+        <div class="meta">Experience: {{ doctor['years_experience'] if doctor['years_experience'] is not none else '—' }}</div>
+        <div class="meta">Rating: {{ "%.2f"|format(doctor['rating']) if doctor['rating'] is not none else '—' }}</div>
+      </div>
+
+      <div class="col-md-4 text-md-end">
+        {% if current_user.role == 'admin' %}
+          <!-- Edit link only if needed; route not changed -->
+          <a class="btn btn-outline-primary" href="{{ url_for('hospital.admin_doctor_detail', did=doctor['id']) }}">Refresh</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card-soft p-3">
+        <h6 class="mb-2">Upcoming / Recent Appointments</h6>
+        {% if appointments %}
+          <ul class="list-unstyled mb-0">
+            {% for a in appointments %}
+              <li class="mb-1">
+                <strong>#{{ a.id }}</strong>
+                &nbsp;·&nbsp;{{ a.scheduled_at.strftime('%Y-%m-%d %H:%M') if a.scheduled_at else '—' }}
+                &nbsp;·&nbsp;<span class="text-capitalize">{{ a.status }}</span>
+                {% if a.patient and a.patient.user and a.patient.user.username %}
+                  &nbsp;·&nbsp;Patient: {{ a.patient.user.username }}
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="text-muted">No appointments found.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card-soft p-3">
+        <h6 class="mb-2">Other Info</h6>
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Registered</dt>
+          <dd class="col-sm-8">
+            {% if doctor['created_at'] %}
+              {{ doctor['created_at'].strftime('%Y-%m-%d') }}
+            {% else %}
+              —
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-4">Phone</dt>
+          <dd class="col-sm-8">{{ doctor['phone'] or '—' }}</dd>
+
+          <dt class="col-sm-4">Address</dt>
+          <dd class="col-sm-8">{{ doctor['address'] or '—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

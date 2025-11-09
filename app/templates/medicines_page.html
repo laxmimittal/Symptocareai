@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mt-3">Medicines</h3>
+<table class="table">
+  <thead><tr><th>Name</th><th>Qty</th><th>Min</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for m in medicines %}
+      <tr class="{% if m.quantity < m.min_threshold %}table-warning{% endif %}">
+        <td>{{ m.name }}</td>
+        <td>{{ m.quantity }}</td>
+        <td>{{ m.min_threshold }}</td>
+        <td>
+          {% if current_user.role == 'admin' %}
+          <form method="post" action="{{ url_for('hospital.medicines_restock') }}" class="d-inline">
+            <input type="hidden" name="med_id" value="{{ m.id }}">
+            <input type="number" name="amount" value="10" min="1" class="form-control d-inline-block" style="width:90px;">
+            <button class="btn btn-sm btn-primary">Restock</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No medicines found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

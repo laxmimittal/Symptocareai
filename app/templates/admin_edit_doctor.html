@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Edit Doctor</h3>
+<form method="post">
+  <div class="mb-2"><label>Specialization</label><input class="form-control" name="specialization" value="{{ doctor.specialization }}"></div>
+  <div class="mb-2"><label>Years Experience</label><input class="form-control" name="years_experience" value="{{ doctor.years_experience }}"></div>
+  <button class="btn btn-primary">Update</button>
+</form>
+{% endblock %}

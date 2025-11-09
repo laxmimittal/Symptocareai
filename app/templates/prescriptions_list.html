@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Prescriptions</h2>
+<ul>
+  {% for p in prescs %}
+    <li><a href="{{ url_for('hospital.prescription_detail', pid=p.id) }}">Prescription #{{ p.id }} — {{ p.created_at }}</a></li>
+  {% else %}
+    <li>No prescriptions.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

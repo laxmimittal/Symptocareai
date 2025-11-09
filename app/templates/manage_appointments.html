@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Manage Appointments</h3>
+<table class="table">
+  <thead><tr><th>ID</th><th>Patient</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td>{{ a.id }}</td>
+      <td>{{ a.patient.user.name }}</td>
+      <td>{{ a.scheduled_at }}</td>
+      <td>{{ a.status }}</td>
+      <td>
+        <form method="post" style="display:inline;">
+          <input type="hidden" name="appt_id" value="{{ a.id }}">
+          <select name="status" class="form-select form-select-sm d-inline" style="width:auto;">
+            <option value="scheduled">Schedule</option>
+            <option value="completed">Complete</option>
+            <option value="cancelled">Cancel</option>
+          </select>
+          <button class="btn btn-sm btn-success">Update</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

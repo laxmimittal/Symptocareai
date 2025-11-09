@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h3 class="mb-3">My Health Notes</h3>
+  <form method="post" class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-md-4"><input class="form-control" name="title" placeholder="Title"></div>
+        <div class="col-md-8"><input class="form-control" name="content" placeholder="What's new today?"></div>
+      </div>
+      <button class="btn btn-primary mt-2">Add</button>
+    </div>
+  </form>
+
+  <div class="list-group shadow-sm">
+    {% for n in notes %}
+    <div class="list-group-item">
+      <div class="d-flex justify-content-between">
+        <div>
+          <strong>{{ n.title }}</strong>
+          <div class="text-muted small">{{ n.created_at.strftime('%d %b %Y %H:%M') }}</div>
+          <div>{{ n.content }}</div>
+        </div>
+        <form method="post" action="{{ url_for('hospital.patient_notes_delete', note_id=n.id) }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="list-group-item">No notes saved.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

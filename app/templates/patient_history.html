@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Medical History for {{ patient.user.username if patient.user else 'You' }}</h3>
+
+  <div class="card mb-3">
+    <div class="card-header">Basic Info</div>
+    <div class="card-body">
+      <p><strong>DOB:</strong> {{ patient.dob or 'Not set' }}</p>
+      <p><strong>Gender:</strong> {{ patient.gender or 'Not set' }}</p>
+      <p><strong>Medical notes:</strong><br> {{ patient.medical_history or 'No medical history recorded.' }}</p>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Appointments</div>
+    <div class="card-body">
+      {% if appts %}
+        <ul class="list-group">
+          {% for a in appts %}
+            <li class="list-group-item">
+              {{ a.scheduled_at.strftime('%Y-%m-%d %H:%M') if a.scheduled_at else '—' }} — {{ a.doctor.user.username if a.doctor and a.doctor.user else 'Doctor #' ~ a.doctor_id }} — <strong>{{ a.status }}</strong>
+              {% if a.reason %}<div><small>{{ a.reason }}</small></div>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No appointment history.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Prescriptions</div>
+    <div class="card-body">
+      {% if prescs %}
+        <ul class="list-group">
+          {% for p in prescs %}
+            <li class="list-group-item">
+              {{ p.created_at.strftime('%Y-%m-%d') }} by {{ p.doctor.user.username if p.doctor and p.doctor.user else 'Doctor' }}
+              <div><small>{{ p.notes or '' }}</small></div>
+              <div><small>Medicines: {{ p.meds_json or '—' }}</small></div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No prescriptions recorded.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Bills</div>
+    <div class="card-body">
+      {% if bills %}
+        <ul class="list-group">
+          {% for b in bills %}
+            <li class="list-group-item">
+              {{ b.created_at.strftime('%Y-%m-%d') }} — Amount: {{ b.amount }} — Status: {{ b.status }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No bills found.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

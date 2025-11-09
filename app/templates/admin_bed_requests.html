@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Bed Requests · Admin · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  body { background: linear-gradient(180deg,#eaf3ff 0%,#e4edff 30%,#eaf7ff 100%) !important; }
+  .card-soft{ border-radius:18px; box-shadow:0 16px 40px rgba(27,78,162,0.12); background:#fff; border:0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">Bed Requests</h3>
+    <small class="text-muted">All requests submitted by doctors.</small>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('hospital.admin_dashboard') }}">Back to Dashboard</a>
+</div>
+
+<div class="card-soft p-0">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Doctor</th>
+          <th>Patient</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if requests|length == 0 %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No bed requests yet.</td></tr>
+        {% else %}
+        {% for r in requests %}
+        <tr>
+          <td>#{{ r.id }}</td>
+          <td>{{ r.doctor.user.username if r.doctor and r.doctor.user else "Doctor " ~ r.doctor_id }}</td>
+          <td>{{ r.patient.user.username if r.patient and r.patient.user else "Patient " ~ r.patient_id }}</td>
+          <td>{{ r.reason or "—" }}</td>
+          <td><span class="badge bg-secondary">{{ r.status|capitalize }}</span></td>
+          <td>{{ r.created_at.strftime("%d %b %Y %H:%M") if r.created_at else "—" }}</td>
+        </tr>
+        {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

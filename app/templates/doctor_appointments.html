@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Appointments · Doctor{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card shadow-sm rounded-4">
+    <div class="card-body">
+      <h3 class="mb-3">Appointments</h3>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Patient</th>
+              <th>Scheduled</th>
+              <th>Status</th>
+              <th>Reason</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set rows = appointments if appointments is defined else appts if appts is defined else [] %}
+            {% for a in rows %}
+            <tr id="row-{{ a.id }}">
+              <td>{{ a.id }}</td>
+              <td>{{ a.patient.user.username if a.patient and a.patient.user else "Patient" }}</td>
+              <td>{{ a.scheduled_at.strftime("%Y-%m-%d %H:%M:%S") if a.scheduled_at else "-" }}</td>
+              <td class="text-capitalize">{{ a.status or "-" }}</td>
+              <td>{{ a.reason or "—" }}</td>
+              <td class="text-end">
+                {% if a.patient %}
+                  <a class="btn btn-sm btn-outline-primary"
+                     href="{{ url_for('hospital.doctor_patient_profile', patient_id=a.patient.id) }}">
+                    View Profile
+                  </a>
+                {% endif %}
+                <a class="btn btn-sm btn-outline-secondary"
+                   href="{{ url_for('hospital.doctor_appointment_detail', appt_id=a.id) }}">
+                  View Appointment
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+            {% if rows|length == 0 %}
+            <tr><td colspan="6" class="text-muted">No appointments found.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

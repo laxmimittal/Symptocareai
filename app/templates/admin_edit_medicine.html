@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Edit Medicine{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Edit Medicine</h3>
+  <a class="btn btn-outline-secondary" href="{{ url_for('hospital.admin_medicines') }}">Back</a>
+</div>
+
+<div class="card p-3" style="border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,.06); max-width: 720px;">
+  <form method="post" class="d-grid gap-3">
+    <div>
+      <label class="form-label">Name</label>
+      <input class="form-control" name="name" value="{{ (med.name if med.name is defined else med[1]) }}" required>
+    </div>
+
+    <div class="row g-2">
+      <div class="col-md-4">
+        <label class="form-label">Stock</label>
+        <input class="form-control" type="number" min="0" name="quantity"
+               value="{{ (med.quantity if med.quantity is defined else med[2]) }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Min Threshold</label>
+        <input class="form-control" type="number" min="0" name="min_threshold"
+               value="{{ (med.min_threshold if med.min_threshold is defined else med[3]) }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Price (optional)</label>
+        <input class="form-control" type="number" step="0.01" min="0" name="price"
+               value="{% if med.price is defined %}{{ med.price or '' }}{% elif med|length>4 %}{{ med[4] or '' }}{% endif %}">
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">Save</button>
+      <a class="btn btn-light" href="{{ url_for('hospital.admin_medicines') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

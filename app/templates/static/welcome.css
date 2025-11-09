@@ -1,0 +1,28 @@
+/* app/static/welcome.css */
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Helvetica Neue", Arial, sans-serif; background:#f1f5fb; }
+.welcome-root { display:flex; min-height:100vh; }
+
+/* left hero */
+.left-hero { flex: 0 0 44%; background: linear-gradient(135deg, #5b2cff 0%, #00b4ff 100%); color:white; padding:56px; display:flex; align-items:center; justify-content:center; }
+.brand { text-align:center; }
+.brand-icon { font-size:48px; margin-bottom:12px; }
+.brand h1 { margin:8px 0 4px; font-size:32px; font-weight:700; }
+.brand .tag { opacity:0.95; font-size:14px; }
+
+/* form panel */
+.form-panel { flex: 1; padding:72px 56px; background:white; display:flex; flex-direction:column; justify-content:center; }
+.tabs { display:flex; gap:14px; margin-bottom:18px; }
+.tab { padding:8px 14px; background:#eef3ff; color:#234; border-radius:20px; text-decoration:none; font-weight:700; }
+h2 { margin:0 0 6px; font-size:28px; color:#222; }
+.subtitle { color:#666; margin-bottom:20px; }
+.role-buttons { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.role { display:inline-block; padding:12px 18px; border-radius:10px; text-decoration:none; color:white; font-weight:700; }
+.role-patient { background:#16a085; }
+.role-doctor  { background:#2f6df0; }
+.role-admin   { background:#9b59b6; }
+.role-patient-outline { background:transparent; border:2px solid #16a085; color:#16a085; }
+.role-doctor-outline  { background:transparent; border:2px solid #2f6df0; color:#2f6df0; }
+.role-admin-outline   { background:transparent; border:2px solid #9b59b6; color:#9b59b6; }
+.divider { margin:10px 0; color:#888; font-weight:600; }
+.footnote { color:#777; margin-top:12px; font-size:14px; }

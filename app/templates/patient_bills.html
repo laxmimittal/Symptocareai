@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}My Bills · SymptoCare{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">My Bills</h3>
+  <a class="btn btn-outline-secondary" href="{{ url_for('hospital.patient_dashboard') }}">Back</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped mb-0 align-middle">
+        <thead>
+          <tr>
+            <th style="width: 80px;">#</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th style="width: 260px; text-align:right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% if rows|length == 0 %}
+          <tr>
+            <td colspan="5" class="text-center py-4 text-muted">No bills yet.</td>
+          </tr>
+        {% else %}
+          {% for r in rows %}
+          <tr>
+            <td>#{{ r.id }}</td>
+            <td>
+              {% set amt = r.amount if r.amount is not none else 0.0 %}
+              ₹ {{ "%.2f"|format(amt) }}
+            </td>
+            <td>
+              {% set st = (r.status or "")|string %}
+              {% if st|lower == "paid" %}
+                <span class="badge text-bg-success">Paid</span>
+              {% elif st|lower == "pending" %}
+                <span class="badge text-bg-warning">Pending</span>
+              {% else %}
+                <span class="badge text-bg-secondary">{{ st|capitalize }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if r.created_at %}
+                {{ (r.created_at|string)[:10] }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('hospital.bill_view', bill_id=r.id) }}" target="_blank">
+                View / Print
+              </a>
+
+              {# Toggle buttons: show Mark Paid if not paid, otherwise Mark Unpaid #}
+              {% if (r.status or "")|lower == "paid" %}
+                <form class="d-inline" method="post" action="{{ url_for('hospital.patient_bill_mark', bill_id=r.id, status='unpaid') }}">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    Mark Unpaid
+                  </button>
+                </form>
+              {% else %}
+                <form class="d-inline" method="post" action="{{ url_for('hospital.patient_bill_mark', bill_id=r.id, status='paid') }}">
+                  <button type="submit" class="btn btn-sm btn-success">
+                    Mark Paid
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

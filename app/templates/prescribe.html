@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Prescribe for {{ patient.user.username }}</h3>
+<form method="post">
+  <div class="mb-3">
+    <label>Notes</label>
+    <textarea class="form-control" name="notes"></textarea>
+  </div>
+
+  <h5>Medications</h5>
+  <div id="meds">
+    {% for m in meds %}
+      <div class="row mb-1">
+        <div class="col-md-6">
+          <input type="checkbox" name="med" value="{{ m.name }}"> {{ m.name }} (stock: {{ m.quantity }})
+        </div>
+        <div class="col-md-2">
+          <input class="form-control" name="qty" placeholder="qty" type="number" min="0">
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <button class="btn btn-primary">Save Prescription</button>
+</form>
+{% endblock %}

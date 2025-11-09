@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard · SymptoCare{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  body{ background:radial-gradient(1100px 700px at 0% 0%, #eaf3ff 0%, #e7ecff 45%, #f5e9ff 100%) !important; }
+  .card-soft{border:0;border-radius:20px;background:#fff;box-shadow:0 20px 40px rgba(33,80,160,.12);position:relative;}
+  .stretched-link{text-decoration:none;}
+  .stretched-link:hover{opacity:.92}
+  .btn-pill{border-radius:999px;font-weight:600}
+  .stat-label{color:#6c757d;font-size:.95rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Hospital Dashboard</h4>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary btn-pill" href="{{ url_for('hospital.admin_medicines') }}">
+        <i class="bi bi-capsule me-1"></i> Manage Medicines
+      </a>
+      <a class="btn btn-primary btn-pill" href="{{ url_for('hospital.admin_create_bill') }}">
+        <i class="bi bi-receipt me-1"></i> Create Bill
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-6 col-lg-3">
+      <div class="card-soft p-3" style="position:relative;">
+        <a href="{{ url_for('hospital.admin_patients') }}" class="stretched-link" aria-label="Patients"></a>
+        <div class="stat-label">Patients</div>
+        <div class="display-6">{{ stats.patients }}</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="card-soft p-3" style="position:relative;">
+        <a href="{{ url_for('hospital.admin_doctors') }}" class="stretched-link" aria-label="Doctors"></a>
+        <div class="stat-label">Doctors</div>
+        <div class="display-6">{{ stats.doctors }}</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="card-soft p-3" style="position:relative;">
+        <a href="{{ url_for('hospital.admin_appointments') }}" class="stretched-link" aria-label="Appointments"></a>
+        <div class="stat-label">Appointments</div>
+        <div class="display-6">{{ stats.appointments }}</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="card-soft p-3" style="position:relative;">
+        <a href="{{ url_for('hospital.admin_medicines') }}" class="stretched-link" aria-label="Medicines"></a>
+        <div class="stat-label">Medicines</div>
+        <div class="display-6">{{ stats.medicines }}</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="card-soft p-3" style="position:relative;">
+        <a href="{{ url_for('hospital.admin_bills', status='paid') }}" class="stretched-link" aria-label="Bills Paid"></a>
+        <div class="stat-label">Bills (Paid)</div>
+        <div class="display-6">{{ stats.bills_paid }}</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <div class="card-soft p-3" style="position:relative;">
+        <a href="{{ url_for('hospital.admin_bills', status='pending') }}" class="stretched-link" aria-label="Bills Pending"></a>
+        <div class="stat-label">Bills (Pending)</div>
+        <div class="display-6">{{ stats.bills_pending }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-2">
+    <div class="col-12 col-lg-8">
+      <div class="card-soft p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">Appointments (Last 7 Days)</h6>
+          <a class="btn btn-sm btn-outline-secondary btn-pill" href="{{ admin_appt_url or url_for('hospital.admin_appointments') }}">View</a>
+        </div>
+        <div class="mt-3">
+          <canvas id="apptChart" height="110"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="card-soft p-3">
+        <h6>Pending Bed Requests</h6>
+        {% if pending_requests and pending_requests|length %}
+          <ul class="list-group list-group-flush">
+            {% for r in pending_requests %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>#{{ r.id }} · {{ r.reason or '—' }}</span>
+              <span class="badge bg-warning text-dark">Pending</span>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="alert alert-light mb-0">No pending requests.</div>
+        {% endif %}
+      </div>
+
+      <div class="card-soft p-3 mt-3" style="position:relative;">
+        <a href="{{ url_for('hospital.admin_schedules') }}" class="stretched-link"></a>
+        <h6 class="mb-2">Doctor Schedules</h6>
+        <p class="text-muted small mb-0">
+          Browse schedules, filter by specialization and weekday, and open a doctor's weekly plan.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const el = document.getElementById('apptChart');
+if (el){
+  const labels = {{ (appt_chart.labels if appt_chart else ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"])|tojson }};
+  const data = {{ (appt_chart.data if appt_chart else [0,0,0,0,0,0,0])|tojson }};
+  const ctx = el.getContext('2d');
+  const grad = ctx.createLinearGradient(0,0,0,el.height*1.2);
+  grad.addColorStop(0, 'rgba(26,115,232,0.35)');
+  grad.addColorStop(1, 'rgba(26,115,232,0.02)');
+  new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ data, backgroundColor: grad, borderWidth:0 }]},
+    options:{ plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}}, y:{beginAtZero:true}}}
+  });
+}
+</script>
+{% endblock %}

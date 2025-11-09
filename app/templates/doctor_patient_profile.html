@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card mb-3">
+    <div class="card-header">
+      Patient: {{ patient.user.username if patient.user and patient.user.username else 'Patient' }}
+      <div class="text-muted small">Limited view for doctors</div>
+    </div>
+    <div class="card-body">
+      <h6 class="mb-3">At a glance</h6>
+      <div class="row">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Name:</strong> {{ patient.user.username if patient.user else '' }}</p>
+          <p class="mb-1"><strong>Gender:</strong> {{ patient.gender or '—' }}</p>
+          <p class="mb-1"><strong>Blood Group:</strong> {{ patient.blood_group or '—' }}</p>
+          <p class="mb-0"><strong>Allergies:</strong> {{ patient.allergies or '—' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header">Recent Prescriptions</div>
+    <div class="card-body p-0">
+      {% if recent_prescriptions and recent_prescriptions|length > 0 %}
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th style="width: 120px;">ID</th>
+              <th style="width: 220px;">Created</th>
+              <th>Notes</th>
+              <th style="width: 120px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in recent_prescriptions %}
+            <tr>
+              <td>#{{ p.id }}</td>
+              <td>
+                {% if p.created_at %}
+                  {{ p.created_at.strftime('%Y-%m-%d %H:%M') }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td>{{ (p.notes or '')[:140] }}{% if p.notes and p.notes|length > 140 %}…{% endif %}</td>
+              <td>
+                <!-- Use conflict-safe alias so we don't hit the other blueprint -->
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('hospital.hospital_prescription_view', prescription_id=p.id) }}"
+                   target="_blank" rel="noopener">
+                  View
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="p-3 text-muted">No records.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">Medical Files</div>
+    <div class="card-body p-0">
+      {% if files and files|length > 0 %}
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th style="width: 60px;">#</th>
+              <th>File</th>
+              <th style="width: 220px;">Uploaded</th>
+              <th style="width: 120px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in files %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ f.file_name or 'file' }}</td>
+              <td>
+                {% if f.uploaded_at %}
+                  {{ f.uploaded_at }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td>
+                {% if f.file_url %}
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ f.file_url }}" target="_blank" rel="noopener">Open</a>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="p-3 text-muted">No files uploaded.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

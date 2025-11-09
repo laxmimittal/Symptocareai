@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Create Bill</h3>
+<form method="post">
+  <div class="mb-3">
+    <label>Patient</label>
+    <select class="form-control" name="patient_id">
+      {% for p in patients %}
+        <option value="{{ p.id }}">{{ p.user.username or p.user.email }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label>Amount</label>
+    <input class="form-control" name="amount" type="number" step="0.01">
+  </div>
+  <div class="mb-3">
+    <label>Details</label>
+    <textarea class="form-control" name="details"></textarea>
+  </div>
+  <button class="btn btn-success">Create</button>
+</form>
+{% endblock %}

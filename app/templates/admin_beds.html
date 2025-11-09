@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Beds · Admin · SymptoCare{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Beds</h3>
+  <form class="d-flex gap-2" method="get" action="{{ url_for('hospital.admin_beds') }}">
+    <select class="form-select" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if request.args.get('category')|int==c.id else '' }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select class="form-select" name="status">
+      {% set s = request.args.get('status','') %}
+      {% for v in ['','available','reserved','occupied','maintenance'] %}
+        <option value="{{ v }}" {{ 'selected' if s==v else '' }}>
+          {{ 'All statuses' if v=='' else v|capitalize }}
+        </option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-secondary">Filter</button>
+  </form>
+</div>
+
+<div class="card p-3 mb-3">
+  <form class="row g-2" method="post" action="{{ url_for('hospital.admin_beds_create') }}">
+    <div class="col-12 col-md-3">
+      <select class="form-select" name="category_id" required>
+        <option value="">Category</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2"><input class="form-control" name="number" placeholder="Bed # (unique)" required></div>
+    <div class="col-6 col-md-2"><input class="form-control" name="ward" placeholder="Ward/Block"></div>
+    <div class="col-12 col-md"><input class="form-control" name="notes" placeholder="Notes"></div>
+    <div class="col-12 col-md-auto"><button class="btn btn-primary">Add Bed</button></div>
+  </form>
+</div>
+
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>ID</th><th>Number</th><th>Category</th><th>Ward</th><th>Status</th><th>Patient</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for b in beds %}
+          <tr>
+            <td>{{ b.id }}</td>
+            <td>{{ b.number }}</td>
+            <td>{{ b.category.name if b.category else '—' }}</td>
+            <td>{{ b.ward or '—' }}</td>
+            <td><span class="badge text-bg-{{ 'success' if b.status=='available' else ('warning' if b.status=='reserved' else ('primary' if b.status=='occupied' else 'secondary')) }}">{{ b.status|capitalize }}</span></td>
+            <td>{{ (b.patient.user.username or b.patient.user.email) if b.patient and b.patient.user else '—' }}</td>
+            <td>
+              {% if b.status=='occupied' %}
+                <form method="post" action="{{ url_for('hospital.admin_beds_release', bed_id=b.id) }}" class="d-inline">
+                  <button class="btn btn-sm btn-outline-danger">Release</button>
+                </form>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No beds found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

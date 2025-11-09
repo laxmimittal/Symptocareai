@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Doctors</h3>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>User ID</th>
+        <th>Username</th>
+        <th>Specialization</th>
+        <th>Experience (Years)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in doctors %}
+      <tr>
+        <td>{{ d.id }}</td>
+        <td>{{ d.user_id }}</td>
+        <td>{{ d.username or '-' }}</td>
+        <td>{{ d.specialization or '-' }}</td>
+        <td>{{ d.years_experience or '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No doctors found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

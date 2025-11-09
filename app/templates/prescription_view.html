@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Prescription #{{ pres.id }}{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    background: linear-gradient(135deg, #e6f0ff 0%, #f8f0ff 100%);
+  }
+  .rx-card {
+    background: #fff;
+    border: 1px solid #e7ebf3;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(18, 28, 45, 0.15);
+  }
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .rx-card { box-shadow: none; border: 1px solid #000; }
+  }
+</style>
+
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <h3 class="mb-0">Prescription</h3>
+    <div>
+      <a class="btn btn-sm btn-outline-secondary" onclick="window.print()">Print</a>
+    </div>
+  </div>
+
+  <div class="rx-card p-3 mb-3">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="fw-semibold">Hospital</div>
+        <div class="text-muted">{{ hospital_name or 'SymptoCare' }}</div>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <div class="fw-semibold">Prescription #{{ pres.id }}</div>
+        <div class="text-muted">{{ pres.created_at.strftime("%Y-%m-%d %H:%M") if pres.created_at else "" }}</div>
+      </div>
+      <div class="col-md-6">
+        <div class="fw-semibold">Doctor</div>
+        <div class="text-muted">
+          {{ pres.doctor.user.username if pres.doctor and pres.doctor.user else 'N/A' }}
+        </div>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <div class="fw-semibold">Patient</div>
+        <div class="text-muted">
+          {% if pres.patient and pres.patient.user %}{{ pres.patient.user.username }}{% else %}Patient #{{ pres.patient_id }}{% endif %}
+        </div>
+      </div>
+    </div>
+    <hr class="my-3">
+    <div class="mb-2">
+      <div class="fw-semibold">Diagnosis</div>
+      <div class="text-muted">{{ pres.diagnosis or '-' }}</div>
+    </div>
+    <div class="mb-2">
+      <div class="fw-semibold">Notes</div>
+      <div class="text-muted">{{ pres.notes or '-' }}</div>
+    </div>
+
+    {% if items and items|length %}
+      <div class="table-responsive mt-3">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Dose</th>
+              <th>Frequency</th>
+              <th>Duration</th>
+              <th class="text-end">Qty</th>
+              <th>Instructions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+              <tr>
+                <td>{{ it.name or '' }}</td>
+                <td>{{ it.dose or '' }}</td>
+                <td>{{ it.frequency or it.freq or '' }}</td>
+                <td>{{ it.duration or '' }}</td>
+                <td class="text-end">{{ it.qty or it.quantity or '' }}</td>
+                <td>{{ it.instructions or '' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-muted">No medicines listed.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

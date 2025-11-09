@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mt-3">Appointments</h3>
+<table class="table">
+  <thead><tr><th>ID</th><th>Patient ID</th><th>Doctor ID</th><th>Scheduled At</th><th>Status</th><th>Reason</th></tr></thead>
+  <tbody>
+    {% for a in appointments %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td>{{ a.patient_id }}</td>
+        <td>{{ a.doctor_id }}</td>
+        <td>{{ a.scheduled_at }}</td>
+        <td>{{ a.status }}</td>
+        <td>{{ a.reason }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6">No appointments found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

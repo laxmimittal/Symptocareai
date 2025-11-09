@@ -1,0 +1,22 @@
+/* Minimal styles for enhanced controls rendered in the existing panel */
+
+.aiw-msg { border-radius:12px; padding:10px 12px; margin:6px 0; white-space:pre-wrap; }
+.aiw-msg.user { background:#eef2ff; margin-left:auto; max-width:88%; }
+.aiw-msg.assistant { background:#f8fafc; border:1px solid #e6eaf2; max-width:92%; }
+
+.aiw-box { border:1px dashed #d9e0ef; border-radius:12px; padding:10px; margin:10px 0; background:#fff; }
+.aiw-box-title { font-weight:600; color:#334155; margin-bottom:8px; }
+
+.aiw-input-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.aiw-input { flex:1; min-width:180px; border:1px solid #dfe6f1; border-radius:10px; padding:8px 10px; }
+.aiw-select { width:100%; border:1px solid #dfe6f1; border-radius:8px; padding:8px 6px; }
+
+.aiw-btn { background:#eef2ff; border:0; padding:8px 10px; border-radius:8px; color:#334155; cursor:pointer; }
+.aiw-btn-primary { background:#5b6cff; color:#fff; }
+.aiw-btn:hover { filter:brightness(0.97); }
+
+.aiw-input-date { border:1px solid #dfe6f1; border-radius:8px; padding:6px 8px; }
+
+/* Safety: if an assistant panel is accidentally left inline-block and stuck in page flow,
+   ensure our enhancement boxes don't overflow unexpectedly */
+.aiw-box, .aiw-msg { box-sizing: border-box; word-break: break-word; }

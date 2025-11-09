@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Register - SymptoCare{% endblock %}
+
+{% block outer %}
+<section class="auth-hero">
+  <div class="auth-card">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <h3 class="mb-0">Create account</h3>
+      <div class="role-tabs">
+        <button class="btn btn-light active" type="button" data-role="patient">Patient</button>
+        <button class="btn btn-light" type="button" data-role="doctor">Doctor</button>
+        <button class="btn btn-light" type="button" data-role="admin">Admin</button>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+      <input type="hidden" name="role" id="roleField" value="{{ role or 'patient' }}">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Username</label>
+          <input class="form-control" type="text" name="username" placeholder="choose a username" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input class="form-control" type="email" name="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Password</label>
+          <input class="form-control" type="password" name="password" placeholder="min 6 characters" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Confirm Password</label>
+          <input class="form-control" type="password" name="confirm" placeholder="re-enter password" required>
+        </div>
+
+        <!-- Doctor-only fields -->
+        <div class="col-md-6" id="doctorSpecWrap" style="display:none;">
+          <label class="form-label">Specialization</label>
+          <select class="form-select" name="specialization">
+            <option value="" selected>-- Select specialization --</option>
+            <option>Cardiology</option>
+            <option>Dermatology</option>
+            <option>Neurology</option>
+            <option>Orthopedics</option>
+            <option>Pediatrics</option>
+            <option>Psychiatry</option>
+            <option>Radiology</option>
+            <option>Oncology</option>
+            <option>General Medicine</option>
+            <option>ENT</option>
+            <option>Gynecology</option>
+            <option>Urology</option>
+            <option>Gastroenterology</option>
+            <option>Endocrinology</option>
+            <option>Nephrology</option>
+          </select>
+        </div>
+        <div class="col-md-6" id="doctorYearsWrap" style="display:none;">
+          <label class="form-label">Years of Experience</label>
+          <input class="form-control" type="number" name="years_experience" min="0" max="60" step="1" placeholder="e.g., 5">
+        </div>
+
+        <!-- Admin-only field -->
+        <div class="col-12" id="adminSecretWrap" style="display:none;">
+          <label class="form-label">Admin Secret</label>
+          <input class="form-control" type="text" name="admin_secret" placeholder="enter admin secret">
+          <div class="form-text">Ask system owner for the code.</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center justify-content-between mt-3">
+        <a href="{{ url_for('auth.login') }}">Already have an account?</a>
+        <button class="btn btn-primary px-4" type="submit">Register</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function(){
+    const tabs = document.querySelectorAll('.role-tabs .btn');
+    const roleField = document.getElementById('roleField');
+    const adminWrap = document.getElementById('adminSecretWrap');
+    const docSpec = document.getElementById('doctorSpecWrap');
+    const docYears = document.getElementById('doctorYearsWrap');
+
+    function apply(role){
+      roleField.value = role;
+      // toggle visibility
+      adminWrap.style.display = (role === 'admin') ? 'block' : 'none';
+      const isDoc = role === 'doctor';
+      docSpec.style.display  = isDoc ? 'block' : 'none';
+      docYears.style.display = isDoc ? 'block' : 'none';
+
+      // visual active state
+      tabs.forEach(x=>x.classList.toggle('active', x.dataset.role===role));
+    }
+
+    tabs.forEach(b=>{
+      b.addEventListener('click', ()=>apply(b.dataset.role));
+    });
+
+    // server preset
+    apply("{{ (role or 'patient')|e }}");
+  })();
+</script>
+{% endblock %}
